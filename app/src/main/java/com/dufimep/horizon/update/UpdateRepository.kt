@@ -131,6 +131,11 @@ class UpdateRepository(
                     _state.value = UpdateState.Failed(problem)
                 } else {
                     _state.value = UpdateState.Ready(info, file)
+                    // The user already tapped "Unduh & pasang", so continue
+                    // straight to the system installer when allowed.
+                    if (ApkInstaller.canInstall(appContext)) {
+                        ApkInstaller.install(appContext, file)
+                    }
                 }
             } catch (error: Exception) {
                 _state.value = UpdateState.Failed(error.toUserMessage())
