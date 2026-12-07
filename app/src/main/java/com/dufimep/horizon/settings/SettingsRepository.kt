@@ -1,0 +1,38 @@
+package com.dufimep.horizon.settings
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+
+enum class ThemeMode {
+    SYSTEM,
+    LIGHT,
+    DARK,
+}
+
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "horizon_settings")
+
+class SettingsRepository(
+    private val context: Context,
+) {
+    private val themeKey = stringPreferencesKey("theme_mode")
+
+    val themeMode: Flow<ThemeMode> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            ThemeMode.entries.firstOrNull { it.name == preferences[themeKey] } ?: ThemeMode.SYSTEM
+        }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.dataStore.edit { preferences ->
+            preferences[themeKey] = mode.name
+        }
+    }
+}
