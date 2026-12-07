@@ -1,0 +1,2400 @@
+[
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "name": "01 Home",
+   "x": 0,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "props": {
+    "fill": "#FBF8FF",
+    "cornerRadius": 36,
+    "clip": true
+   },
+   "children": [
+    {
+     "type": "text",
+     "x": 28,
+     "y": 16,
+     "text": "9:41",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 600,
+      "fill": "#1B1B21"
+     },
+     "name": "Clock"
+    },
+    {
+     "type": "rectangle",
+     "x": 330,
+     "y": 20,
+     "width": 30,
+     "height": 10,
+     "props": {
+      "fill": "none",
+      "cornerRadius": 3,
+      "stroke": "#1B1B21",
+      "strokeWeight": 1.2
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 333,
+     "y": 24,
+     "width": 20,
+     "height": 3,
+     "props": {
+      "fill": "#1B1B21",
+      "cornerRadius": 1.5
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 363,
+     "y": 23,
+     "width": 2,
+     "height": 4,
+     "props": {
+      "fill": "#1B1B21",
+      "cornerRadius": 1
+     }
+    },
+    {
+     "type": "ellipse",
+     "x": 24,
+     "y": 56,
+     "width": 30,
+     "height": 30,
+     "props": {
+      "fill": "#5B4FE8"
+     }
+    },
+    {
+     "type": "vector",
+     "x": 31,
+     "y": 63,
+     "path": "M2 3 L2 11 L10 7 Z",
+     "props": {
+      "fill": "#FFFFFF"
+     },
+     "width": 12,
+     "height": 12
+    },
+    {
+     "type": "text",
+     "x": 64,
+     "y": 62,
+     "text": "HORIZON",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 700,
+      "fill": "#5B4FE8",
+      "letterSpacing": 3
+     },
+     "width": 160
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 100,
+     "text": "Musik tanpa\ngangguan.",
+     "props": {
+      "fontSize": 38,
+      "fontWeight": 700,
+      "fill": "#1B1B21",
+      "lineHeight": "110%"
+     },
+     "width": 340
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 206,
+     "text": "Cari lagu dari YouTube Music, putar di latar\nbelakang, tanpa iklan.",
+     "props": {
+      "fontSize": 14,
+      "fontWeight": 400,
+      "fill": "#5F5C71",
+      "lineHeight": "150%"
+     },
+     "width": 330
+    },
+    {
+     "type": "rectangle",
+     "x": 24,
+     "y": 276,
+     "width": 342,
+     "height": 60,
+     "props": {
+      "fill": "#5B4FE8",
+      "cornerRadius": 22
+     },
+     "name": "Search"
+    },
+    {
+     "type": "vector",
+     "x": 44,
+     "y": 296,
+     "path": "M11 4 a7 7 0 1 0 0.01 0 Z M16 16 L21 21",
+     "props": {
+      "fill": "none",
+      "stroke": "#FFFFFF",
+      "strokeWeight": 2,
+      "strokeCap": "round"
+     }
+    },
+    {
+     "type": "text",
+     "x": 76,
+     "y": 299,
+     "text": "Cari lagu, artis, atau album",
+     "props": {
+      "fontSize": 15,
+      "fontWeight": 500,
+      "fill": "#FFFFFF"
+     },
+     "width": 240
+    },
+    {
+     "type": "rectangle",
+     "x": 24,
+     "y": 356,
+     "width": 74,
+     "height": 36,
+     "props": {
+      "fill": "#F1EDFB",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 366,
+     "text": "Tulus",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 500,
+      "fill": "#5F5C71",
+      "textAlign": "center"
+     },
+     "width": 74
+    },
+    {
+     "type": "rectangle",
+     "x": 108,
+     "y": 356,
+     "width": 118,
+     "height": 36,
+     "props": {
+      "fill": "#F1EDFB",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 108,
+     "y": 366,
+     "text": "Sheila On 7",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 500,
+      "fill": "#5F5C71",
+      "textAlign": "center"
+     },
+     "width": 118
+    },
+    {
+     "type": "rectangle",
+     "x": 236,
+     "y": 356,
+     "width": 96,
+     "height": 36,
+     "props": {
+      "fill": "#F1EDFB",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 236,
+     "y": 366,
+     "text": "Bernadya",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 500,
+      "fill": "#5F5C71",
+      "textAlign": "center"
+     },
+     "width": 96
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 416,
+     "text": "Baru diputar",
+     "props": {
+      "fontSize": 20,
+      "fontWeight": 600,
+      "fill": "#1B1B21"
+     }
+    },
+    {
+     "type": "text",
+     "x": 300,
+     "y": 422,
+     "text": "3 lagu",
+     "props": {
+      "fontSize": 11,
+      "fontWeight": 500,
+      "fill": "#5F5C71",
+      "textAlign": "right"
+     },
+     "width": 66
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 452,
+     "width": 342,
+     "height": 60,
+     "name": "Row Untungnya, Hidup T",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Untungnya, Hidup Tetap...",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#5B4FE8"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Bernadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#5F5C71"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "3:03",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#5F5C71",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 520,
+     "width": 342,
+     "height": 60,
+     "name": "Row Kita Buat Menyenan",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Kita Buat Menyenangkan",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#1B1B21"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Bernadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#5F5C71"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "4:10",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#5F5C71",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 588,
+     "width": 342,
+     "height": 60,
+     "name": "Row Hati-Hati di Jalan",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Hati-Hati di Jalan",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#1B1B21"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Tulus",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#5F5C71"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "4:03",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#5F5C71",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "x": 16,
+     "y": 690,
+     "width": 358,
+     "height": 72,
+     "name": "Mini player",
+     "props": {
+      "fill": "#F1EDFB",
+      "cornerRadius": 20
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 12,
+       "y": 12,
+       "width": 48,
+       "height": 48,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 13,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -13.440000000000001,
+         "y": -10.56,
+         "width": 45.599999999999994,
+         "height": 45.599999999999994,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 20.16,
+         "y": 16.32,
+         "width": 43.2,
+         "height": 43.2,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 3.84,
+         "y": 18.240000000000002,
+         "width": 28.799999999999997,
+         "height": 28.799999999999997,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 14.399999999999999,
+         "y": 29.759999999999998,
+         "width": 7.68,
+         "height": 5.76,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 21.12,
+         "y": 13.440000000000001,
+         "width": 1.6800000000000002,
+         "height": 18.240000000000002,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 21.12,
+         "y": 13.440000000000001,
+         "path": "M0 0 L6.24 2.4000000000000004 L0 7.68 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 72,
+       "y": 16,
+       "text": "Sialan",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#1B1B21",
+        "maxLines": 1,
+        "textAutoResize": "truncate"
+       },
+       "width": 180
+      },
+      {
+       "type": "text",
+       "x": 72,
+       "y": 40,
+       "text": "Juicy Luicy",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#5F5C71",
+        "maxLines": 1,
+        "textAutoResize": "truncate"
+       },
+       "width": 180
+      },
+      {
+       "type": "rectangle",
+       "x": 268,
+       "y": 24,
+       "width": 6,
+       "height": 22,
+       "props": {
+        "fill": "#1B1B21",
+        "cornerRadius": 2
+       }
+      },
+      {
+       "type": "rectangle",
+       "x": 280,
+       "y": 24,
+       "width": 6,
+       "height": 22,
+       "props": {
+        "fill": "#1B1B21",
+        "cornerRadius": 2
+       }
+      },
+      {
+       "type": "vector",
+       "x": 304,
+       "y": 24,
+       "path": "M5 4 L15 12 L5 20 Z M17 4 h3 v16 h-3 Z",
+       "props": {
+        "fill": "#1B1B21"
+       },
+       "width": 20,
+       "height": 22
+      }
+     ]
+    },
+    {
+     "type": "rectangle",
+     "x": 22,
+     "y": 758,
+     "width": 346,
+     "height": 1,
+     "props": {
+      "fill": "#E7E2F2"
+     }
+    },
+    {
+     "type": "frame",
+     "x": 0,
+     "y": 782,
+     "width": 390,
+     "height": 62,
+     "name": "Bottom nav",
+     "props": {
+      "fill": "#FBF8FF"
+     },
+     "children": [
+      {
+       "type": "rectangle",
+       "x": 0,
+       "y": 0,
+       "width": 390,
+       "height": 1,
+       "props": {
+        "fill": "#E7E2F2"
+       }
+      },
+      {
+       "type": "vector",
+       "x": 41,
+       "y": 12,
+       "path": "M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z",
+       "props": {
+        "fill": "#5B4FE8"
+       },
+       "width": 22,
+       "height": 22
+      },
+      {
+       "type": "text",
+       "x": 22,
+       "y": 40,
+       "text": "Beranda",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#5B4FE8",
+        "textAlign": "center"
+       },
+       "width": 60
+      },
+      {
+       "type": "vector",
+       "x": 135,
+       "y": 12,
+       "path": "M11 4 a7 7 0 1 0 0.01 0 Z M16 16 L21 21",
+       "props": {
+        "fill": "none",
+        "stroke": "#8B8798",
+        "strokeWeight": 2,
+        "strokeCap": "round"
+       }
+      },
+      {
+       "type": "text",
+       "x": 116,
+       "y": 40,
+       "text": "Cari",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#8B8798",
+        "textAlign": "center"
+       },
+       "width": 60
+      },
+      {
+       "type": "vector",
+       "x": 229,
+       "y": 12,
+       "path": "M5 6 h3 v12 h-3 Z M10.5 6 h3 v12 h-3 Z M16 6 h3 v12 h-3 Z",
+       "props": {
+        "fill": "#8B8798"
+       },
+       "width": 22,
+       "height": 22
+      },
+      {
+       "type": "text",
+       "x": 210,
+       "y": 40,
+       "text": "Koleksi",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#8B8798",
+        "textAlign": "center"
+       },
+       "width": 60
+      },
+      {
+       "type": "vector",
+       "x": 323,
+       "y": 12,
+       "path": "M5 7 h14 M5 12 h14 M5 17 h14",
+       "props": {
+        "fill": "#8B8798"
+       },
+       "width": 22,
+       "height": 22
+      },
+      {
+       "type": "text",
+       "x": 304,
+       "y": 40,
+       "text": "Atur",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#8B8798",
+        "textAlign": "center"
+       },
+       "width": 60
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "name": "02 Search",
+   "x": 440,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "props": {
+    "fill": "#101015",
+    "cornerRadius": 36,
+    "clip": true
+   },
+   "children": [
+    {
+     "type": "text",
+     "x": 28,
+     "y": 16,
+     "text": "9:41",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 600,
+      "fill": "#E6E1E9"
+     },
+     "name": "Clock"
+    },
+    {
+     "type": "rectangle",
+     "x": 330,
+     "y": 20,
+     "width": 30,
+     "height": 10,
+     "props": {
+      "fill": "none",
+      "cornerRadius": 3,
+      "stroke": "#E6E1E9",
+      "strokeWeight": 1.2
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 333,
+     "y": 24,
+     "width": 20,
+     "height": 3,
+     "props": {
+      "fill": "#E6E1E9",
+      "cornerRadius": 1.5
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 363,
+     "y": 23,
+     "width": 2,
+     "height": 4,
+     "props": {
+      "fill": "#E6E1E9",
+      "cornerRadius": 1
+     }
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 52,
+     "text": "Cari",
+     "props": {
+      "fontSize": 28,
+      "fontWeight": 700,
+      "fill": "#E6E1E9"
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 24,
+     "y": 106,
+     "width": 342,
+     "height": 56,
+     "props": {
+      "fill": "#1D1D26",
+      "cornerRadius": 28
+     },
+     "name": "Search field"
+    },
+    {
+     "type": "vector",
+     "x": 44,
+     "y": 124,
+     "path": "M11 4 a7 7 0 1 0 0.01 0 Z M16 16 L21 21",
+     "props": {
+      "fill": "none",
+      "stroke": "#9E9AAB",
+      "strokeWeight": 2,
+      "strokeCap": "round"
+     }
+    },
+    {
+     "type": "text",
+     "x": 76,
+     "y": 127,
+     "text": "Cari di YouTube Music",
+     "props": {
+      "fontSize": 14,
+      "fontWeight": 400,
+      "fill": "#9E9AAB"
+     },
+     "width": 260
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 184,
+     "text": "6 HASIL UNTUK \"BERNADYA\"",
+     "props": {
+      "fontSize": 10,
+      "fontWeight": 600,
+      "fill": "#C5C0FF",
+      "letterSpacing": 1.4
+     },
+     "width": 300
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 212,
+     "width": 342,
+     "height": 60,
+     "name": "Row Untungnya, Hidup H",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Untungnya, Hidup Harus...",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#C5C0FF"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Bernadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#9E9AAB"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "3:03",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#9E9AAB",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 280,
+     "width": 342,
+     "height": 60,
+     "name": "Row Kita Buat Menyenan",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Kita Buat Menyenangkan",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#E6E1E9"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Bernadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#9E9AAB"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "4:10",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#9E9AAB",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 348,
+     "width": 342,
+     "height": 60,
+     "name": "Row Kata Mereka Ini Be",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Kata Mereka Ini Berlebihan",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#E6E1E9"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Bernadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#9E9AAB"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "3:12",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#9E9AAB",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 416,
+     "width": 342,
+     "height": 60,
+     "name": "Row Sisakan Satu Untuk",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Sisakan Satu Untukku",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#E6E1E9"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Celine & Nadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#9E9AAB"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "4:08",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#9E9AAB",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "frame",
+     "x": 24,
+     "y": 484,
+     "width": 342,
+     "height": 60,
+     "name": "Row Lebih Beruntung Se",
+     "props": {
+      "fill": "none"
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 0,
+       "y": 2,
+       "width": 56,
+       "height": 56,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 14,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -15.680000000000001,
+         "y": -12.32,
+         "width": 53.199999999999996,
+         "height": 53.199999999999996,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 23.52,
+         "y": 19.040000000000003,
+         "width": 50.4,
+         "height": 50.4,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 4.48,
+         "y": 21.28,
+         "width": 33.6,
+         "height": 33.6,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 16.8,
+         "y": 34.72,
+         "width": 8.96,
+         "height": 6.72,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "width": 1.9600000000000002,
+         "height": 21.28,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 24.64,
+         "y": 15.680000000000001,
+         "path": "M0 0 L7.28 2.8000000000000003 L0 8.96 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 8,
+       "text": "Lebih Beruntung Sedikit",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#E6E1E9"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 70,
+       "y": 31,
+       "text": "Bernadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#9E9AAB"
+       },
+       "width": 220
+      },
+      {
+       "type": "text",
+       "x": 298,
+       "y": 20,
+       "text": "4:02",
+       "props": {
+        "fontSize": 11,
+        "fontWeight": 500,
+        "fill": "#9E9AAB",
+        "textAlign": "right"
+       },
+       "width": 44
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 578,
+     "text": "COBA CARI",
+     "props": {
+      "fontSize": 10,
+      "fontWeight": 600,
+      "fill": "#9E9AAB",
+      "letterSpacing": 1.4
+     },
+     "width": 200
+    },
+    {
+     "type": "rectangle",
+     "x": 24,
+     "y": 600,
+     "width": 76,
+     "height": 36,
+     "props": {
+      "fill": "#1D1D26",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 24,
+     "y": 610,
+     "text": "Tulus",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 500,
+      "fill": "#9E9AAB",
+      "textAlign": "center"
+     },
+     "width": 76
+    },
+    {
+     "type": "rectangle",
+     "x": 108,
+     "y": 600,
+     "width": 66,
+     "height": 36,
+     "props": {
+      "fill": "#1D1D26",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 108,
+     "y": 610,
+     "text": "NIKI",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 500,
+      "fill": "#9E9AAB",
+      "textAlign": "center"
+     },
+     "width": 66
+    },
+    {
+     "type": "rectangle",
+     "x": 182,
+     "y": 600,
+     "width": 80,
+     "height": 36,
+     "props": {
+      "fill": "#1D1D26",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 182,
+     "y": 610,
+     "text": "Hindia",
+     "props": {
+      "fontSize": 12,
+      "fontWeight": 500,
+      "fill": "#9E9AAB",
+      "textAlign": "center"
+     },
+     "width": 80
+    },
+    {
+     "type": "frame",
+     "x": 16,
+     "y": 690,
+     "width": 358,
+     "height": 72,
+     "name": "Mini player",
+     "props": {
+      "fill": "#1D1D26",
+      "cornerRadius": 20
+     },
+     "children": [
+      {
+       "type": "frame",
+       "x": 12,
+       "y": 12,
+       "width": 48,
+       "height": 48,
+       "name": "Artwork",
+       "props": {
+        "fill": "#5B4FE8",
+        "cornerRadius": 13,
+        "clip": true
+       },
+       "children": [
+        {
+         "type": "ellipse",
+         "x": -13.440000000000001,
+         "y": -10.56,
+         "width": 45.599999999999994,
+         "height": 45.599999999999994,
+         "props": {
+          "fill": "#7263FF",
+          "opacity": 0.55
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 20.16,
+         "y": 16.32,
+         "width": 43.2,
+         "height": 43.2,
+         "props": {
+          "fill": "#00C2C7",
+          "opacity": 0.42
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 3.84,
+         "y": 18.240000000000002,
+         "width": 28.799999999999997,
+         "height": 28.799999999999997,
+         "props": {
+          "fill": "#FFFFFF",
+          "opacity": 0.1
+         }
+        },
+        {
+         "type": "ellipse",
+         "x": 14.399999999999999,
+         "y": 29.759999999999998,
+         "width": 7.68,
+         "height": 5.76,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "rectangle",
+         "x": 21.12,
+         "y": 13.440000000000001,
+         "width": 1.6800000000000002,
+         "height": 18.240000000000002,
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        },
+        {
+         "type": "vector",
+         "x": 21.12,
+         "y": 13.440000000000001,
+         "path": "M0 0 L6.24 2.4000000000000004 L0 7.68 Z",
+         "props": {
+          "fill": "#FFFFFF"
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "x": 72,
+       "y": 16,
+       "text": "Kata Mereka Ini Berlebihan",
+       "props": {
+        "fontSize": 15,
+        "fontWeight": 600,
+        "fill": "#E6E1E9",
+        "maxLines": 1,
+        "textAutoResize": "truncate"
+       },
+       "width": 180
+      },
+      {
+       "type": "text",
+       "x": 72,
+       "y": 40,
+       "text": "Bernadya",
+       "props": {
+        "fontSize": 12,
+        "fontWeight": 400,
+        "fill": "#9E9AAB",
+        "maxLines": 1,
+        "textAutoResize": "truncate"
+       },
+       "width": 180
+      },
+      {
+       "type": "rectangle",
+       "x": 268,
+       "y": 24,
+       "width": 6,
+       "height": 22,
+       "props": {
+        "fill": "#E6E1E9",
+        "cornerRadius": 2
+       }
+      },
+      {
+       "type": "rectangle",
+       "x": 280,
+       "y": 24,
+       "width": 6,
+       "height": 22,
+       "props": {
+        "fill": "#E6E1E9",
+        "cornerRadius": 2
+       }
+      },
+      {
+       "type": "vector",
+       "x": 304,
+       "y": 24,
+       "path": "M5 4 L15 12 L5 20 Z M17 4 h3 v16 h-3 Z",
+       "props": {
+        "fill": "#E6E1E9"
+       },
+       "width": 20,
+       "height": 22
+      }
+     ]
+    },
+    {
+     "type": "rectangle",
+     "x": 22,
+     "y": 758,
+     "width": 346,
+     "height": 1,
+     "props": {
+      "fill": "#2B2B36"
+     }
+    },
+    {
+     "type": "frame",
+     "x": 0,
+     "y": 782,
+     "width": 390,
+     "height": 62,
+     "name": "Bottom nav",
+     "props": {
+      "fill": "#101015"
+     },
+     "children": [
+      {
+       "type": "rectangle",
+       "x": 0,
+       "y": 0,
+       "width": 390,
+       "height": 1,
+       "props": {
+        "fill": "#2B2B36"
+       }
+      },
+      {
+       "type": "vector",
+       "x": 41,
+       "y": 12,
+       "path": "M4 11 L12 4 L20 11 V20 H14 V14 H10 V20 H4 Z",
+       "props": {
+        "fill": "#6E6A7B"
+       },
+       "width": 22,
+       "height": 22
+      },
+      {
+       "type": "text",
+       "x": 22,
+       "y": 40,
+       "text": "Beranda",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#6E6A7B",
+        "textAlign": "center"
+       },
+       "width": 60
+      },
+      {
+       "type": "vector",
+       "x": 135,
+       "y": 12,
+       "path": "M11 4 a7 7 0 1 0 0.01 0 Z M16 16 L21 21",
+       "props": {
+        "fill": "none",
+        "stroke": "#C5C0FF",
+        "strokeWeight": 2,
+        "strokeCap": "round"
+       }
+      },
+      {
+       "type": "text",
+       "x": 116,
+       "y": 40,
+       "text": "Cari",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#C5C0FF",
+        "textAlign": "center"
+       },
+       "width": 60
+      },
+      {
+       "type": "vector",
+       "x": 229,
+       "y": 12,
+       "path": "M5 6 h3 v12 h-3 Z M10.5 6 h3 v12 h-3 Z M16 6 h3 v12 h-3 Z",
+       "props": {
+        "fill": "#6E6A7B"
+       },
+       "width": 22,
+       "height": 22
+      },
+      {
+       "type": "text",
+       "x": 210,
+       "y": 40,
+       "text": "Koleksi",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#6E6A7B",
+        "textAlign": "center"
+       },
+       "width": 60
+      },
+      {
+       "type": "vector",
+       "x": 323,
+       "y": 12,
+       "path": "M5 7 h14 M5 12 h14 M5 17 h14",
+       "props": {
+        "fill": "#6E6A7B"
+       },
+       "width": 22,
+       "height": 22
+      },
+      {
+       "type": "text",
+       "x": 304,
+       "y": 40,
+       "text": "Atur",
+       "props": {
+        "fontSize": 10,
+        "fontWeight": 500,
+        "fill": "#6E6A7B",
+        "textAlign": "center"
+       },
+       "width": 60
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "frame",
+   "name": "03 Now Playing",
+   "x": 880,
+   "y": 0,
+   "width": 390,
+   "height": 844,
+   "props": {
+    "fill": "#101015",
+    "cornerRadius": 36,
+    "clip": true
+   },
+   "children": [
+    {
+     "type": "ellipse",
+     "x": -100,
+     "y": -150,
+     "width": 590,
+     "height": 430,
+     "props": {
+      "fill": "#4136C9",
+      "opacity": 0.45
+     }
+    },
+    {
+     "type": "ellipse",
+     "x": 120,
+     "y": -120,
+     "width": 380,
+     "height": 300,
+     "props": {
+      "fill": "#004F52",
+      "opacity": 0.35
+     }
+    },
+    {
+     "type": "vector",
+     "x": 24,
+     "y": 44,
+     "path": "M6 9 L12 15 L18 9",
+     "props": {
+      "fill": "none",
+      "stroke": "#E6E1E9",
+      "strokeWeight": 2.4,
+      "strokeCap": "round"
+     }
+    },
+    {
+     "type": "text",
+     "x": 130,
+     "y": 42,
+     "text": "SEDANG DIPUTAR",
+     "props": {
+      "fontSize": 9,
+      "fontWeight": 600,
+      "fill": "#9E9AAB",
+      "letterSpacing": 1.6,
+      "textAlign": "center"
+     },
+     "width": 130
+    },
+    {
+     "type": "text",
+     "x": 130,
+     "y": 58,
+     "text": "YouTube Music",
+     "props": {
+      "fontSize": 11,
+      "fontWeight": 600,
+      "fill": "#C5C0FF",
+      "textAlign": "center"
+     },
+     "width": 130
+    },
+    {
+     "type": "frame",
+     "x": 40,
+     "y": 118,
+     "width": 310,
+     "height": 310,
+     "name": "Artwork",
+     "props": {
+      "fill": "#5B4FE8",
+      "cornerRadius": 28,
+      "clip": true
+     },
+     "children": [
+      {
+       "type": "ellipse",
+       "x": -86.80000000000001,
+       "y": -68.2,
+       "width": 294.5,
+       "height": 294.5,
+       "props": {
+        "fill": "#00C2C7",
+        "opacity": 0.55
+       }
+      },
+      {
+       "type": "ellipse",
+       "x": 130.2,
+       "y": 105.4,
+       "width": 279.0,
+       "height": 279.0,
+       "props": {
+        "fill": "#FF7263",
+        "opacity": 0.42
+       }
+      },
+      {
+       "type": "ellipse",
+       "x": 24.8,
+       "y": 117.8,
+       "width": 186.0,
+       "height": 186.0,
+       "props": {
+        "fill": "#FFFFFF",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "ellipse",
+       "x": 93.0,
+       "y": 192.2,
+       "width": 49.6,
+       "height": 37.199999999999996,
+       "props": {
+        "fill": "#FFFFFF"
+       }
+      },
+      {
+       "type": "rectangle",
+       "x": 136.4,
+       "y": 86.80000000000001,
+       "width": 10.850000000000001,
+       "height": 117.8,
+       "props": {
+        "fill": "#FFFFFF"
+       }
+      },
+      {
+       "type": "vector",
+       "x": 136.4,
+       "y": 86.80000000000001,
+       "path": "M0 0 L40.300000000000004 15.5 L0 49.6 Z",
+       "props": {
+        "fill": "#FFFFFF"
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "x": 40,
+     "y": 460,
+     "text": "Untungnya, Hidup\nHarus Tetap Berjalan",
+     "props": {
+      "fontSize": 22,
+      "fontWeight": 700,
+      "fill": "#E6E1E9",
+      "lineHeight": "122%"
+     },
+     "width": 330
+    },
+    {
+     "type": "text",
+     "x": 40,
+     "y": 526,
+     "text": "Bernadya",
+     "props": {
+      "fontSize": 14,
+      "fontWeight": 400,
+      "fill": "#9E9AAB"
+     },
+     "width": 300
+    },
+    {
+     "type": "rectangle",
+     "x": 40,
+     "y": 574,
+     "width": 310,
+     "height": 4,
+     "props": {
+      "fill": "#2B2B36",
+      "cornerRadius": 2
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 40,
+     "y": 574,
+     "width": 124,
+     "height": 4,
+     "props": {
+      "fill": "#C5C0FF",
+      "cornerRadius": 2
+     }
+    },
+    {
+     "type": "ellipse",
+     "x": 158,
+     "y": 568,
+     "width": 16,
+     "height": 16,
+     "props": {
+      "fill": "#C5C0FF"
+     }
+    },
+    {
+     "type": "text",
+     "x": 40,
+     "y": 590,
+     "text": "1:14",
+     "props": {
+      "fontSize": 10,
+      "fontWeight": 500,
+      "fill": "#9E9AAB"
+     },
+     "width": 60
+    },
+    {
+     "type": "text",
+     "x": 290,
+     "y": 590,
+     "text": "3:03",
+     "props": {
+      "fontSize": 10,
+      "fontWeight": 500,
+      "fill": "#9E9AAB",
+      "textAlign": "right"
+     },
+     "width": 60
+    },
+    {
+     "type": "vector",
+     "x": 96,
+     "y": 640,
+     "path": "M19 4 L9 12 L19 20 Z M4 4 h3 v16 h-3 Z",
+     "props": {
+      "fill": "#E6E1E9"
+     },
+     "width": 24,
+     "height": 28
+    },
+    {
+     "type": "ellipse",
+     "x": 159,
+     "y": 624,
+     "width": 72,
+     "height": 72,
+     "props": {
+      "fill": "#C5C0FF"
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 185,
+     "y": 644,
+     "width": 6,
+     "height": 32,
+     "props": {
+      "fill": "#2A2278",
+      "cornerRadius": 2
+     }
+    },
+    {
+     "type": "rectangle",
+     "x": 197,
+     "y": 644,
+     "width": 6,
+     "height": 32,
+     "props": {
+      "fill": "#2A2278",
+      "cornerRadius": 2
+     }
+    },
+    {
+     "type": "vector",
+     "x": 272,
+     "y": 640,
+     "path": "M5 4 L15 12 L5 20 Z M17 4 h3 v16 h-3 Z",
+     "props": {
+      "fill": "#E6E1E9"
+     },
+     "width": 24,
+     "height": 28
+    },
+    {
+     "type": "rectangle",
+     "x": 40,
+     "y": 730,
+     "width": 150,
+     "height": 48,
+     "props": {
+      "fill": "#1D1D26",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 40,
+     "y": 745,
+     "text": "Lirik",
+     "props": {
+      "fontSize": 13,
+      "fontWeight": 600,
+      "fill": "#E6E1E9",
+      "textAlign": "center"
+     },
+     "width": 150
+    },
+    {
+     "type": "rectangle",
+     "x": 200,
+     "y": 730,
+     "width": 150,
+     "height": 48,
+     "props": {
+      "fill": "#1D1D26",
+      "cornerRadius": 18
+     }
+    },
+    {
+     "type": "text",
+     "x": 200,
+     "y": 745,
+     "text": "Antrean",
+     "props": {
+      "fontSize": 13,
+      "fontWeight": 600,
+      "fill": "#E6E1E9",
+      "textAlign": "center"
+     },
+     "width": 150
+    },
+    {
+     "type": "rectangle",
+     "x": 135,
+     "y": 816,
+     "width": 120,
+     "height": 4,
+     "props": {
+      "fill": "#2B2B36",
+      "cornerRadius": 2
+     }
+    }
+   ]
+  }
+ }
+]

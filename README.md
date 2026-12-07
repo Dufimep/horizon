@@ -1,8 +1,48 @@
 # Horizon
 
+[![Rilis](https://img.shields.io/github/v/release/Dufimep/horizon?label=rilis&color=5B4FE8)](https://github.com/Dufimep/horizon/releases/latest)
+[![Unduhan](https://img.shields.io/github/downloads/Dufimep/horizon/total?label=unduhan&color=5B4FE8)](https://github.com/Dufimep/horizon/releases)
+[![Lisensi](https://img.shields.io/github/license/Dufimep/horizon?label=lisensi&color=5B4FE8)](LICENSE)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-5B4FE8)](https://github.com/Dufimep/horizon/releases/latest)
+
 Pemutar musik open source untuk Android. Streaming dari YouTube Music, dengan UI Material 3 yang bersih dan animasi ringan.
 
-> **Status: v0.1.0** — fokus ke alur inti: cari lagu, putar, mini player, dan background playback.
+## Tampilan
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/01-home.png" width="240" alt="Layar Home Horizon"></td>
+    <td><img src="docs/screenshots/02-search.png" width="240" alt="Layar pencarian Horizon"></td>
+    <td><img src="docs/screenshots/03-player.png" width="240" alt="Layar Now Playing Horizon"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home</sub></td>
+    <td align="center"><sub>Search</sub></td>
+    <td align="center"><sub>Now Playing</sub></td>
+  </tr>
+</table>
+
+Mockup lengkap dan file desain FigCraft ada di [`design/`](design/README.md).
+
+## ⬇️ Download
+
+**[Unduh APK terbaru](https://github.com/Dufimep/horizon/releases/latest/download/Horizon.apk)** · Android 8.0+
+
+Atau buka halaman [Releases](https://github.com/Dufimep/horizon/releases/latest) untuk melihat versi dan catatan rilis. Link `Horizon.apk` selalu menunjuk ke versi terbaru.
+
+### Cara install
+
+1. Unduh `Horizon.apk`.
+2. Saat diminta, izinkan browser atau file manager memasang aplikasi dari sumber tidak dikenal.
+3. Buka Horizon, lalu cari lagu, artis, atau album.
+
+> APK ditandatangani dengan kunci rilis yang sama di setiap versi, jadi update bisa dipasang langsung di atas versi lama tanpa menghapus data.
+
+### Update otomatis dengan Obtainium
+
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium).
+2. Tambahkan `https://github.com/Dufimep/horizon`.
+3. Obtainium akan memantau rilis GitHub dan menawarkan update otomatis.
 
 ## Fitur v0.1
 
@@ -14,15 +54,15 @@ Pemutar musik open source untuk Android. Streaming dari YouTube Music, dengan UI
 - Tema Sistem / Terang / Gelap
 - UI Material 3, edge-to-edge, animasi halus tanpa efek berat
 
-## Belum ada (roadmap)
+## Roadmap
 
-- v0.2: favorit, playlist, riwayat permanen, file lokal
+- v0.2: favorit, playlist, riwayat permanen
 - v0.3: lirik tersinkron
 - v0.4: unduh / offline
 - v0.5: login & sinkron akun YouTube Music
-- v0.6: equalizer, sleep timer, crossfade, scrobble
-- v0.7: kustom tampilan, widget, Android Auto
-- v1.0: module system, polish
+- v0.6: equalizer, sleep timer, crossfade
+- v0.7: widget, Android Auto
+- v1.0: polish
 
 ## Teknologi
 
@@ -31,7 +71,7 @@ Pemutar musik open source untuk Android. Streaming dari YouTube Music, dengan UI
 - NewPipeExtractor untuk pencarian dan stream YouTube Music
 - OkHttp, Coil, DataStore
 
-## Build
+## Build sendiri
 
 Butuh JDK 17 dan Android SDK 35.
 
@@ -39,9 +79,13 @@ Butuh JDK 17 dan Android SDK 35.
 ./gradlew :app:assembleDebug
 ```
 
-APK ada di `app/build/outputs/apk/debug/app-debug.apk`.
+APK debug ada di `app/build/outputs/apk/debug/app-debug.apk`.
 
-Build otomatis lewat GitHub Actions setiap push. APK rilis dibuat saat tag `v*` di-push.
+Build rilis otomatis lewat GitHub Actions setiap push ke `main`. Saat tag `v*` di-push, Actions membuat APK rilis bertanda tangan dan menerbitkannya di halaman Releases.
+
+### Signing
+
+Release publik memakai keystore yang disimpan sebagai GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Tanpa secrets tersebut, build rilis otomatis memakai debug signing agar CI tetap jalan.
 
 ## Cara kerja stream
 
