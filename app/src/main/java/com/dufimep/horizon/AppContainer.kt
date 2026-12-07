@@ -13,6 +13,7 @@ import com.dufimep.horizon.data.TasteRepository
 import com.dufimep.horizon.data.remote.YouTubeMusicSource
 import com.dufimep.horizon.playback.PlaybackManager
 import com.dufimep.horizon.settings.SettingsRepository
+import com.dufimep.horizon.update.UpdateRepository
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -29,6 +30,7 @@ class AppContainer(context: Context) {
 
     val musicSource = YouTubeMusicSource(httpClient)
     val settingsRepository = SettingsRepository(appContext)
+    val updateRepository = UpdateRepository(appContext, settingsRepository, httpClient)
     val tasteRepository = TasteRepository(appContext)
     val libraryRepository = LibraryRepository(appContext)
     val recommendationEngine = RecommendationEngine(musicSource, tasteRepository)

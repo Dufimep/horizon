@@ -2,6 +2,7 @@ package com.dufimep.horizon.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,6 +60,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dufimep.horizon.BuildConfig
 import com.dufimep.horizon.R
 import com.dufimep.horizon.playback.PlaybackManager
@@ -66,8 +68,11 @@ import com.dufimep.horizon.settings.SettingsRepository
 import com.dufimep.horizon.settings.ThemeMode
 import com.dufimep.horizon.ui.components.AuroraBackground
 import com.dufimep.horizon.ui.components.SectionHeader
+import com.dufimep.horizon.ui.components.UpdateSection
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonGradients
+import com.dufimep.horizon.update.InstallResult
+import com.dufimep.horizon.update.UpdateRepository
 import kotlinx.coroutines.launch
 
 private const val REPO_URL = "https://github.com/Dufimep/horizon"
@@ -76,9 +81,12 @@ private const val REPO_URL = "https://github.com/Dufimep/horizon"
 fun SettingsScreen(
     settingsRepository: SettingsRepository,
     playbackManager: PlaybackManager,
+    updateRepository: UpdateRepository,
 ) {
     val themeMode by settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val autoRadio by settingsRepository.autoRadio.collectAsState(initial = true)
+    val autoUpdate by settingsRepository.autoUpdateCheck.collectAsState(initial = true)
+    val updateState by updateRepository.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var showLicenses by remember { mutableStateOf(false) }
@@ -169,6 +177,41 @@ fun SettingsScreen(
                         onCheckedChange = playbackManager::setAutoplay,
                     )
                 }
+            }
+
+            item {
+                Spacer(Modifier.height(26.dp))
+                SectionHeader(
+                    title = "Pembaruan",
+                    subtitle = "Versi baru langsung dari dalam aplikasi",
+                )
+                Spacer(Modifier.height(12.dp))
+                UpdateSection(
+                    state = updateState,
+                    currentVersion = BuildConfig.VERSION_NAME,
+                    autoCheck = autoUpdate,
+                    onAutoCheckChange = { enabled ->
+                        scope.launch { settingsRepository.setAutoUpdateCheck(enabled) }
+                    },
+                    onCheck = updateRepository::checkNow,
+                    onDownload = updateRepository::download,
+                    onInstall = {
+                        when (updateRepository.install()) {
+                            InstallResult.STARTED -> Unit
+                            InstallResult.NEEDS_PERMISSION -> Toast.makeText(
+                                context,
+                                "Izinkan instalasi dari Horizon, lalu ketuk Pasang lagi.",
+                                Toast.LENGTH_LONG,
+                            ).show()
+                            InstallResult.FAILED -> Toast.makeText(
+                                context,
+                                "Installer Android tidak dapat dibuka.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                    onSkip = updateRepository::skipCurrentVersion,
+                )
             }
 
             item {

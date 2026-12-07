@@ -86,9 +86,10 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.3**
+          **Fitur v0.4**
+          - Pembaruan bawaan: cek versi, unduh, verifikasi, lalu pasang dari Pengaturan
+          - Cek otomatis sekali sehari, bisa dimatikan
           - Favorit, playlist, dan riwayat permanen
-          - Tambah lagu ke playlist langsung dari pemutar
           - Radio pintar dan rekomendasi "Untukmu"
           - Cari lagu, streaming audio, background playback
           - Mini player dan layar Now Playing imersif

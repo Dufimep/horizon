@@ -47,11 +47,16 @@ Atau buka halaman [Releases](https://github.com/Dufimep/horizon/releases/latest)
 
 > APK ditandatangani dengan kunci rilis yang sama di setiap versi, jadi update bisa dipasang langsung di atas versi lama tanpa menghapus data.
 
-### Update otomatis dengan Obtainium
+### Update otomatis
 
-1. Install [Obtainium](https://github.com/ImranR98/Obtainium).
-2. Tambahkan `https://github.com/Dufimep/horizon`.
-3. Obtainium akan memantau rilis GitHub dan menawarkan update otomatis.
+Horizon punya pembaruan bawaan:
+
+1. Buka **Pengaturan → Pembaruan**.
+2. Horizon mengecek rilis GitHub sekali sehari saat aplikasi dibuka.
+3. Ketuk **Unduh & pasang** — APK diunduh, diverifikasi tanda tangannya, lalu installer Android terbuka.
+4. Setujui satu kali instalasi. Data dan koleksimu tetap aman.
+
+Android mewajibkan satu konfirmasi **Install** dari sistem; tidak ada aplikasi sideload yang bisa melewatinya. Kalau lebih suka alur lain, [Obtainium](https://github.com/ImranR98/Obtainium) tetap kompatibel dengan repo ini.
 
 ## Fitur
 
@@ -64,6 +69,7 @@ Atau buka halaman [Releases](https://github.com/Dufimep/horizon/releases/latest)
 - Rekomendasi “Untukmu” berdasarkan artis yang paling sering kamu putar
 - Favorit, playlist, dan riwayat permanen — tersimpan setelah aplikasi ditutup
 - Tambah lagu ke playlist langsung dari pemutar, lengkap dengan ubah nama dan hapus
+- Pembaruan bawaan: cek versi, unduh APK, verifikasi tanda tangan, lalu pasang
 - Hero "Lanjutkan", kartu genre, dan riwayat sesi di Home
 - Tema Sistem / Terang / Gelap dengan pemilih visual
 - UI premium: Plus Jakarta Sans, aurora gradient, animasi tekan halus
@@ -71,11 +77,12 @@ Atau buka halaman [Releases](https://github.com/Dufimep/horizon/releases/latest)
 ## Roadmap
 
 - v0.3: favorit, playlist, riwayat permanen ✅
-- v0.4: lirik tersinkron
-- v0.5: unduh / offline
-- v0.6: login & sinkron akun YouTube Music
-- v0.7: equalizer, sleep timer, crossfade
-- v0.8: widget, Android Auto
+- v0.4: pembaruan bawaan di dalam aplikasi ✅
+- v0.5: lirik tersinkron
+- v0.6: unduh / offline
+- v0.7: login & sinkron akun YouTube Music
+- v0.8: equalizer, sleep timer, crossfade
+- v0.9: widget, Android Auto
 - v1.0: polish
 
 ## Teknologi
