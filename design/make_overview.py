@@ -11,6 +11,7 @@ FILES = [
     ("01-home.png", "01 — Home"),
     ("02-search.png", "02 — Search"),
     ("03-player.png", "03 — Now Playing"),
+    ("04-library.png", "04 — Koleksi"),
 ]
 WIDTH = 600
 PAD, GAP, LABEL_H = 72, 56, 64

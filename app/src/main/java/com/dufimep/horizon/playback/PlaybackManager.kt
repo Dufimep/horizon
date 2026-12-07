@@ -8,6 +8,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.RecommendationEngine
 import com.dufimep.horizon.data.TasteRepository
 import com.dufimep.horizon.data.Track
@@ -58,6 +59,7 @@ class PlaybackManager(
     private val context: Context,
     private val settingsRepository: SettingsRepository,
     private val tasteRepository: TasteRepository,
+    private val libraryRepository: LibraryRepository,
     private val recommendationEngine: RecommendationEngine,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -79,8 +81,7 @@ class PlaybackManager(
     private val _state = MutableStateFlow(PlayerUiState())
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
 
-    private val _history = MutableStateFlow<List<Track>>(emptyList())
-    val history: StateFlow<List<Track>> = _history.asStateFlow()
+    val history: StateFlow<List<Track>> = libraryRepository.history
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -91,9 +92,7 @@ class PlaybackManager(
             lastError = null
             val track = mediaItem?.mediaId?.let { knownTracks[it] }
             if (track != null) {
-                _history.update { current ->
-                    (listOf(track) + current.filterNot { it.id == track.id }).take(24)
-                }
+                libraryRepository.recordHistory(track)
                 tasteRepository.recordPlay(track)
             }
             syncState()
@@ -160,9 +159,7 @@ class PlaybackManager(
         player.play()
 
         val track = tracks[safeIndex]
-        _history.update { current ->
-            (listOf(track) + current.filterNot { it.id == track.id }).take(24)
-        }
+        libraryRepository.recordHistory(track)
         syncState()
         maybeExtendRadio()
     }

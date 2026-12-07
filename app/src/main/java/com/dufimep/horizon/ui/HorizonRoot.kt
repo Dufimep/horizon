@@ -43,6 +43,7 @@ import com.dufimep.horizon.ui.components.MiniPlayer
 import com.dufimep.horizon.ui.screens.HomeScreen
 import com.dufimep.horizon.ui.screens.LibraryScreen
 import com.dufimep.horizon.ui.screens.PlayerScreen
+import com.dufimep.horizon.ui.screens.PlaylistDetailScreen
 import com.dufimep.horizon.ui.screens.SearchScreen
 import com.dufimep.horizon.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
@@ -54,9 +55,12 @@ object Routes {
     const val LIBRARY = "library"
     const val SETTINGS = "settings"
     const val PLAYER = "player"
+    const val PLAYLIST_PATTERN = "playlist/{playlistId}"
 
     fun search(query: String? = null): String =
         if (query.isNullOrBlank()) SEARCH else "search?q=${Uri.encode(query)}"
+
+    fun playlist(playlistId: String): String = "playlist/${Uri.encode(playlistId)}"
 }
 
 private data class NavItem(
@@ -183,10 +187,32 @@ fun HorizonRoot(container: AppContainer) {
 
             composable(Routes.LIBRARY) {
                 LibraryScreen(
-                    history = history,
+                    libraryRepository = container.libraryRepository,
                     currentTrackId = playerState.currentTrack?.id,
                     onOpenSearch = { navController.navigate(Routes.search()) },
-                    onPlayHistory = { tracks, index ->
+                    onPlayTracks = { tracks, index ->
+                        container.playbackManager.play(tracks, index)
+                    },
+                    onOpenPlaylist = { playlistId ->
+                        navController.navigate(Routes.playlist(playlistId))
+                    },
+                )
+            }
+
+            composable(
+                route = Routes.PLAYLIST_PATTERN,
+                arguments = listOf(
+                    navArgument("playlistId") {
+                        type = NavType.StringType
+                    },
+                ),
+            ) { entry ->
+                PlaylistDetailScreen(
+                    playlistId = entry.arguments?.getString("playlistId").orEmpty(),
+                    libraryRepository = container.libraryRepository,
+                    currentTrackId = playerState.currentTrack?.id,
+                    onBack = { navController.popBackStack() },
+                    onPlayTracks = { tracks, index ->
                         container.playbackManager.play(tracks, index)
                     },
                 )
@@ -216,6 +242,7 @@ fun HorizonRoot(container: AppContainer) {
             ) {
                 PlayerScreen(
                     state = playerState,
+                    libraryRepository = container.libraryRepository,
                     onBack = { navController.popBackStack() },
                     onToggle = container.playbackManager::toggle,
                     onNext = container.playbackManager::next,

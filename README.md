@@ -21,11 +21,13 @@ Pemutar musik open source untuk Android. Streaming dari YouTube Music dengan ant
     <td><img src="docs/screenshots/01-home.png" width="240" alt="Layar Home Horizon"></td>
     <td><img src="docs/screenshots/02-search.png" width="240" alt="Layar pencarian Horizon"></td>
     <td><img src="docs/screenshots/03-player.png" width="240" alt="Layar Now Playing Horizon"></td>
+    <td><img src="docs/screenshots/04-library.png" width="240" alt="Layar Koleksi Horizon"></td>
   </tr>
   <tr>
     <td align="center"><sub>Home</sub></td>
     <td align="center"><sub>Search</sub></td>
     <td align="center"><sub>Now Playing</sub></td>
+    <td align="center"><sub>Koleksi</sub></td>
   </tr>
 </table>
 
@@ -60,14 +62,15 @@ Atau buka halaman [Releases](https://github.com/Dufimep/horizon/releases/latest)
 - Queue, shuffle, repeat, seek bar kustom
 - Radio otomatis: lagu serupa ditambahkan sendiri saat antrean hampir habis
 - Rekomendasi “Untukmu” berdasarkan artis yang paling sering kamu putar
+- Favorit, playlist, dan riwayat permanen — tersimpan setelah aplikasi ditutup
+- Tambah lagu ke playlist langsung dari pemutar, lengkap dengan ubah nama dan hapus
 - Hero "Lanjutkan", kartu genre, dan riwayat sesi di Home
 - Tema Sistem / Terang / Gelap dengan pemilih visual
 - UI premium: Plus Jakarta Sans, aurora gradient, animasi tekan halus
 
 ## Roadmap
 
-- v0.2: radio pintar, rekomendasi personal, logo baru
-- v0.3: favorit, playlist, riwayat permanen
+- v0.3: favorit, playlist, riwayat permanen ✅
 - v0.4: lirik tersinkron
 - v0.5: unduh / offline
 - v0.6: login & sinkron akun YouTube Music

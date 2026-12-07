@@ -28,6 +28,7 @@ fun TrackRow(
     modifier: Modifier = Modifier,
     isCurrent: Boolean = false,
     index: Int? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -85,17 +86,21 @@ fun TrackRow(
 
         Spacer(Modifier.width(10.dp))
 
-        if (isCurrent) {
-            EqualizerBars(
-                playing = true,
-                modifier = Modifier.size(width = 18.dp, height = 16.dp),
-            )
-        } else if (track.durationMs > 0L) {
-            Text(
-                text = formatDuration(track.durationMs),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-            )
+        when {
+            trailingContent != null -> trailingContent()
+            isCurrent -> {
+                EqualizerBars(
+                    playing = true,
+                    modifier = Modifier.size(width = 18.dp, height = 16.dp),
+                )
+            }
+            track.durationMs > 0L -> {
+                Text(
+                    text = formatDuration(track.durationMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                )
+            }
         }
     }
 }

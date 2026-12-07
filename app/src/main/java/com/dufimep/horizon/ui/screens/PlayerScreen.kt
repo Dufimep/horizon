@@ -2,6 +2,7 @@ package com.dufimep.horizon.ui.screens
 
 import android.app.Activity
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,15 +24,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Repeat
@@ -75,14 +83,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Track
 import com.dufimep.horizon.playback.PlayerUiState
 import com.dufimep.horizon.playback.QueueEntry
 import com.dufimep.horizon.ui.components.Artwork
 import com.dufimep.horizon.ui.components.EqualizerBars
+import com.dufimep.horizon.ui.components.PlaylistNameDialog
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonDarkColors
 import com.dufimep.horizon.ui.theme.HorizonGradients
@@ -95,6 +106,7 @@ private val PlayerMuted = Color(0xFFC9C2DE)
 @Composable
 fun PlayerScreen(
     state: PlayerUiState,
+    libraryRepository: LibraryRepository,
     onBack: () -> Unit,
     onToggle: () -> Unit,
     onNext: () -> Unit,
@@ -112,7 +124,12 @@ fun PlayerScreen(
     val backgroundIsDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var showQueue by remember { mutableStateOf(false) }
     var showLyrics by remember { mutableStateOf(false) }
+    var showPlaylistPicker by remember { mutableStateOf(false) }
+    var showCreatePlaylist by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val favorites by libraryRepository.favorites.collectAsStateWithLifecycle()
+    val playlists by libraryRepository.playlists.collectAsStateWithLifecycle()
+    val isFavorite = track != null && favorites.any { it.id == track.id }
 
     DisposableEffect(window) {
         if (window != null) {
@@ -227,21 +244,41 @@ fun PlayerScreen(
 
             Spacer(Modifier.weight(1f))
 
-            Text(
-                text = track.title,
-                style = MaterialTheme.typography.headlineLarge,
-                color = PlayerInk,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = track.artist,
-                style = MaterialTheme.typography.bodyLarge,
-                color = PlayerMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = track.title,
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = PlayerInk,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = track.artist,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = PlayerMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(horizontalAlignment = Alignment.End) {
+                    GlassCircleButton(
+                        icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        description = if (isFavorite) "Hapus dari favorit" else "Tambah ke favorit",
+                        onClick = { libraryRepository.toggleFavorite(track) },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    GlassCircleButton(
+                        icon = Icons.Rounded.PlaylistAdd,
+                        description = "Tambahkan ke playlist",
+                        onClick = { showPlaylistPicker = true },
+                    )
+                }
+            }
 
             Spacer(Modifier.height(14.dp))
 
@@ -425,6 +462,173 @@ fun PlayerScreen(
                     Spacer(Modifier.navigationBarsPadding())
                 }
             }
+        }
+    }
+
+    if (showPlaylistPicker && track != null) {
+        ModalBottomSheet(
+            onDismissRequest = { showPlaylistPicker = false },
+            sheetState = sheetState,
+            containerColor = Color(0xFF17171F),
+        ) {
+            MaterialTheme(colorScheme = HorizonDarkColors) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 22.dp),
+                ) {
+                    Text(
+                        text = "Tambahkan ke playlist",
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = track.title,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                            .pressScale {
+                                showPlaylistPicker = false
+                                showCreatePlaylist = true
+                            }
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "Playlist baru",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+
+                    if (playlists.isEmpty()) {
+                        Text(
+                            text = "Belum ada playlist. Buat satu dulu, lalu lagu ini otomatis ditambahkan.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 18.dp),
+                        )
+                    } else {
+                        Spacer(Modifier.height(6.dp))
+                        LazyColumn(
+                            modifier = Modifier.heightIn(max = 340.dp),
+                            contentPadding = PaddingValues(vertical = 4.dp),
+                        ) {
+                            items(
+                                items = playlists,
+                                key = { it.id },
+                            ) { playlist ->
+                                val contains = playlist.tracks.any { it.id == track.id }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .pressScale {
+                                            if (!contains) {
+                                                libraryRepository.addToPlaylist(playlist.id, track)
+                                                Toast.makeText(
+                                                    context,
+                                                    "Ditambahkan ke ${playlist.name}",
+                                                    Toast.LENGTH_SHORT,
+                                                ).show()
+                                                showPlaylistPicker = false
+                                            }
+                                        }
+                                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(RoundedCornerShape(13.dp))
+                                            .background(
+                                                Brush.linearGradient(
+                                                    HorizonGradients.forId(playlist.id),
+                                                ),
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.PlaylistPlay,
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = playlist.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            text = "${playlist.tracks.size} lagu",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Icon(
+                                        imageVector = if (contains) {
+                                            Icons.Rounded.Check
+                                        } else {
+                                            Icons.Rounded.Add
+                                        },
+                                        contentDescription = null,
+                                        tint = if (contains) {
+                                            Color(0xFF9CF1C8)
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.navigationBarsPadding())
+                }
+            }
+        }
+    }
+
+    if (showCreatePlaylist && track != null) {
+        MaterialTheme(colorScheme = HorizonDarkColors) {
+            PlaylistNameDialog(
+                title = "Playlist baru",
+                initial = "",
+                confirmLabel = "Buat",
+                onDismiss = { showCreatePlaylist = false },
+                onConfirm = { name ->
+                    showCreatePlaylist = false
+                    val playlist = libraryRepository.createPlaylist(name)
+                    libraryRepository.addToPlaylist(playlist.id, track)
+                    Toast.makeText(
+                        context,
+                        "Ditambahkan ke ${playlist.name}",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                },
+            )
         }
     }
 

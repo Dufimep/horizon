@@ -26,7 +26,7 @@
 
     <string name="library_title">Koleksi</string>
     <string name="library_empty_title">Belum ada apa-apa</string>
-    <string name="library_empty_body">Favorit, playlist, dan unduhan akan muncul di sini pada v0.3.</string>
+    <string name="library_empty_body">Favorit, playlist, dan riwayat sudah tersedia. Unduhan menyusul.</string>
     <string name="library_cta">Cari musik</string>
 
     <string name="settings_title">Pengaturan</string>

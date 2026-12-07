@@ -148,7 +148,7 @@ def mini_player(dark=False, y=690, title="Sialan", artist="Juicy Luicy", progres
         ],
     }
 
-def track_row(x, y, w, title, artist, dur, dark=False, active=False, index=None):
+def track_row(x, y, w, title, artist, dur, dark=False, active=False, index=None, favorite=False):
     c = DARK_TEXT if dark else LIGHT_TEXT
     m = DARK_MUTED if dark else LIGHT_MUTED
     tcol = ACCENT_SOFT if (active and dark) else (ACCENT if active else c)
@@ -162,7 +162,9 @@ def track_row(x, y, w, title, artist, dur, dark=False, active=False, index=None)
         text(offset + 70, 8, title, 14, 600, tcol, width=w - offset - 70 - dur_w - 8, max_lines=1),
         text(offset + 70, 31, artist, 11, 400, m, width=w - offset - 70 - dur_w - 8, max_lines=1),
     ]
-    if active:
+    if favorite:
+        children.append(vec(w - 36, 14, ICON_HEART, ACCENT if not dark else ACCENT_SOFT, w=20, h=20))
+    elif active:
         for i, hh in enumerate((8, 14, 10)):
             children.append(rect(w - dur_w + i * 5, 24 - hh / 2, 3, hh, tcol, 1.5))
     else:
@@ -357,13 +359,69 @@ player_children.append(rect(135, 812, 120, 4, DARK_LINE, 2))
 player = {"type": "frame", "x": 880, "y": 0, "width": 390, "height": 844, "name": "03 Now Playing",
           "props": {"fill": DARK_BG, "cornerRadius": 36, "clip": True}, "children": player_children}
 
-# Page: three separate top-level frames (exported individually)
+
+# ---------------- LIBRARY (light) ----------------
+library_children = []
+library_children.append(ellipse(-120, 520, 430, 330, "#7C6CFF", opacity=0.16))
+library_children.append(ellipse(190, 560, 330, 260, "#34E4D0", opacity=0.14))
+library_children += status_bar(False)
+
+library_children.append(text(24, 52, "Koleksi", 30, 700, LIGHT_TEXT, width=260))
+library_children.append(text(24, 92, "Favorit, playlist, dan riwayatmu tersimpan di sini.", 11, 400, LIGHT_MUTED, width=330))
+
+# Summary card
+library_children.append({
+    "type": "frame", "x": 24, "y": 118, "width": 342, "height": 140, "name": "Library summary",
+    "props": {"fill": "#5B4FE8", "cornerRadius": 26, "clip": True},
+    "children": [
+        ellipse(250, -70, 210, 210, "#FFFFFF", opacity=0.12),
+        ellipse(-50, 90, 190, 190, "#000000", opacity=0.08),
+        ellipse(18, 16, 30, 30, "#FFFFFF", opacity=0.18),
+        vec(25, 23, ICON_LIBRARY, "#FFFFFF", w=16, h=16),
+        text(56, 18, "KOLEKSI PRIBADI", 8, 600, "#FFFFFF", ls=1.4, width=200, opacity=0.85),
+        text(18, 54, "12", 26, 700, "#FFFFFF"),
+        text(18, 88, "Favorit", 9, 400, "#FFFFFF", opacity=0.75),
+        text(128, 54, "3", 26, 700, "#FFFFFF"),
+        text(128, 88, "Playlist", 9, 400, "#FFFFFF", opacity=0.75),
+        text(238, 54, "48", 26, 700, "#FFFFFF"),
+        text(238, 88, "Riwayat", 9, 400, "#FFFFFF", opacity=0.75),
+        text(18, 112, "Cari lagu untuk menambah koleksi", 9, 500, "#FFFFFF", width=260, opacity=0.85),
+    ],
+})
+
+# Tabs
+library_children.append(rect(24, 274, 342, 44, LIGHT_CARD, 22))
+library_children.append(rect(28, 278, 110, 36, ACCENT, 18))
+library_children.append(text(28, 287, "Favorit", 11, 600, "#FFFFFF", width=110, align="center"))
+library_children.append(text(138, 287, "Playlist", 11, 500, LIGHT_MUTED, width=114, align="center"))
+library_children.append(text(252, 287, "Riwayat", 11, 500, LIGHT_MUTED, width=110, align="center"))
+
+# Section header
+library_children.append(text(24, 338, "Favorit", 17, 700, LIGHT_TEXT))
+library_children.append(text(300, 341, "PUTAR", 8, 600, ACCENT, width=66, align="right"))
+
+rows = [
+    ("Untungnya, Hidup...", "Bernadya", "3:26"),
+    ("Kata Mereka Ini...", "Bernadya", "4:10"),
+    ("Teh Hijau", "Tulus", "3:33"),
+    ("Monokrom", "Tulus", "3:39"),
+    ("Sialan", "Juicy Luicy", "3:14"),
+]
+for i, (title, artist, dur) in enumerate(rows):
+    library_children.append(track_row(24, 362 + i * 60, 342, title, artist, dur, favorite=True))
+
+library_children.append(mini_player(False, y=686, title="Sialan", artist="Juicy Luicy", progress=0.34))
+library_children.append(nav_bar(False, active=2))
+
+# Page: top-level frames (exported individually)
 add("node.create", type="frame", name="01 Home", x=0, y=0, width=390, height=844,
     props={"fill": LIGHT_BG, "cornerRadius": 36, "clip": True}, children=home_children)
 add("node.create", type="frame", name="02 Search", x=440, y=0, width=390, height=844,
     props={"fill": DARK_BG, "cornerRadius": 36, "clip": True}, children=search_children)
 add("node.create", type="frame", name="03 Now Playing", x=880, y=0, width=390, height=844,
     props={"fill": DARK_BG, "cornerRadius": 36, "clip": True}, children=player_children)
+add("node.create", type="frame", name="04 Library", x=1320, y=0, width=390, height=844,
+    props={"fill": LIGHT_BG, "cornerRadius": 36, "clip": True}, children=library_children)
 
 script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "horizon-v0.1.json")
 with open(script, "w", encoding="utf-8") as f:

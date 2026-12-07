@@ -86,10 +86,10 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.2**
-          - Radio pintar: lagu serupa ditambahkan otomatis saat antrean hampir habis
-          - Rekomendasi "Untukmu" dari lagu & artis yang paling sering kamu putar
-          - Logo baru, splash gelap, ikon adaptif
+          **Fitur v0.3**
+          - Favorit, playlist, dan riwayat permanen
+          - Tambah lagu ke playlist langsung dari pemutar
+          - Radio pintar dan rekomendasi "Untukmu"
           - Cari lagu, streaming audio, background playback
           - Mini player dan layar Now Playing imersif
           - Queue, shuffle, repeat, seek bar dengan sisa waktu
