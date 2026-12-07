@@ -70,6 +70,7 @@ Android mewajibkan satu konfirmasi **Install** dari sistem; tidak ada aplikasi s
 - Favorit, playlist, dan riwayat permanen — tersimpan setelah aplikasi ditutup
 - Tambah lagu ke playlist langsung dari pemutar, lengkap dengan ubah nama dan hapus
 - Pembaruan bawaan: cek versi, unduh APK, verifikasi tanda tangan, lalu pasang
+- Lirik tersinkron dari LRCLIB: baris aktif disorot, ketuk untuk melompat, tersimpan di cache
 - Hero "Lanjutkan", kartu genre, dan riwayat sesi di Home
 - Tema Sistem / Terang / Gelap dengan pemilih visual
 - UI premium: Plus Jakarta Sans, aurora gradient, animasi tekan halus
@@ -78,7 +79,7 @@ Android mewajibkan satu konfirmasi **Install** dari sistem; tidak ada aplikasi s
 
 - v0.3: favorit, playlist, riwayat permanen ✅
 - v0.4: pembaruan bawaan di dalam aplikasi ✅
-- v0.5: lirik tersinkron
+- v0.5: lirik tersinkron ✅
 - v0.6: unduh / offline
 - v0.7: login & sinkron akun YouTube Music
 - v0.8: equalizer, sleep timer, crossfade

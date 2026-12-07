@@ -86,9 +86,10 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.4**
+          **Fitur v0.5**
+          - Lirik tersinkron: baris aktif disorot dan bisa diketuk untuk melompat
+          - Lirik diambil dari LRCLIB dan disimpan di cache
           - Pembaruan bawaan: cek versi, unduh, verifikasi, lalu pasang dari Pengaturan
-          - Cek otomatis sekali sehari, bisa dimatikan
           - Favorit, playlist, dan riwayat permanen
           - Radio pintar dan rekomendasi "Untukmu"
           - Cari lagu, streaming audio, background playback

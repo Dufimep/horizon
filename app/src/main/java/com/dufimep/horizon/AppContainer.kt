@@ -10,6 +10,7 @@ import androidx.media3.exoplayer.source.MediaSource
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.RecommendationEngine
 import com.dufimep.horizon.data.TasteRepository
+import com.dufimep.horizon.data.lyrics.LyricsRepository
 import com.dufimep.horizon.data.remote.YouTubeMusicSource
 import com.dufimep.horizon.playback.PlaybackManager
 import com.dufimep.horizon.settings.SettingsRepository
@@ -33,6 +34,7 @@ class AppContainer(context: Context) {
     val updateRepository = UpdateRepository(appContext, settingsRepository, httpClient)
     val tasteRepository = TasteRepository(appContext)
     val libraryRepository = LibraryRepository(appContext)
+    val lyricsRepository = LyricsRepository(appContext, httpClient)
     val recommendationEngine = RecommendationEngine(musicSource, tasteRepository)
 
     private val resolvingDataSourceFactory = ResolvingDataSource.Factory(

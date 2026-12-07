@@ -249,6 +249,7 @@ fun HorizonRoot(container: AppContainer) {
                 PlayerScreen(
                     state = playerState,
                     libraryRepository = container.libraryRepository,
+                    lyricsRepository = container.lyricsRepository,
                     onBack = { navController.popBackStack() },
                     onToggle = container.playbackManager::toggle,
                     onNext = container.playbackManager::next,

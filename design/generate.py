@@ -322,7 +322,7 @@ player_children.append(ellipse(306, 426, 40, 40, DARK_CARD))
 player_children.append(vec(316, 436, ICON_HEART, DARK_TEXT, w=20, h=20))
 
 # Lyrics preview
-player_children.append(text(44, 516, "Lirik · segera hadir", 10, 500, DARK_MUTED, width=240))
+player_children.append(text(44, 516, "Lirik tersinkron", 10, 500, DARK_MUTED, width=240))
 player_children.append(vec(330, 515, "M9 3 L15 9 L9 15", "none", stroke=DARK_MUTED, sw=1.6, cap="round"))
 
 # Progress

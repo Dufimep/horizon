@@ -58,7 +58,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -89,10 +91,14 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Track
+import com.dufimep.horizon.data.lyrics.LyricsRepository
+import com.dufimep.horizon.data.lyrics.LyricsResult
 import com.dufimep.horizon.playback.PlayerUiState
 import com.dufimep.horizon.playback.QueueEntry
 import com.dufimep.horizon.ui.components.Artwork
 import com.dufimep.horizon.ui.components.EqualizerBars
+import com.dufimep.horizon.ui.components.LyricsSheet
+import com.dufimep.horizon.ui.components.LyricsUiState
 import com.dufimep.horizon.ui.components.PlaylistNameDialog
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonDarkColors
@@ -107,6 +113,7 @@ private val PlayerMuted = Color(0xFFC9C2DE)
 fun PlayerScreen(
     state: PlayerUiState,
     libraryRepository: LibraryRepository,
+    lyricsRepository: LyricsRepository,
     onBack: () -> Unit,
     onToggle: () -> Unit,
     onNext: () -> Unit,
@@ -130,6 +137,23 @@ fun PlayerScreen(
     val favorites by libraryRepository.favorites.collectAsStateWithLifecycle()
     val playlists by libraryRepository.playlists.collectAsStateWithLifecycle()
     val isFavorite = track != null && favorites.any { it.id == track.id }
+
+    var lyricsState by remember(track?.id) {
+        mutableStateOf<LyricsUiState>(LyricsUiState.Loading)
+    }
+    var lyricsAttempt by remember(track?.id) { mutableIntStateOf(0) }
+
+    LaunchedEffect(track?.id, lyricsAttempt) {
+        val current = track ?: return@LaunchedEffect
+        lyricsState = LyricsUiState.Loading
+        lyricsState = when (val result = lyricsRepository.load(current)) {
+            is LyricsResult.Found -> LyricsUiState.Ready(result.lyrics)
+            LyricsResult.NotFound -> LyricsUiState.Unavailable(
+                "Lirik untuk lagu ini belum ada di database.",
+            )
+            is LyricsResult.Error -> LyricsUiState.Unavailable(result.message)
+        }
+    }
 
     DisposableEffect(window) {
         if (window != null) {
@@ -283,6 +307,7 @@ fun PlayerScreen(
             Spacer(Modifier.height(14.dp))
 
             LyricsPreview(
+                state = lyricsState,
                 onClick = { showLyrics = true },
             )
 
@@ -639,75 +664,13 @@ fun PlayerScreen(
             containerColor = Color(0xFF17171F),
         ) {
             MaterialTheme(colorScheme = HorizonDarkColors) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 22.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Artwork(
-                            url = track.thumbnailUrl,
-                            modifier = Modifier.size(46.dp),
-                            cornerRadius = 14.dp,
-                            iconSize = 20.dp,
-                            seedKey = track.id,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = track.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = track.artist,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.height(26.dp))
-
-                    Text(
-                        text = "Lirik",
-                        style = MaterialTheme.typography.displaySmall,
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        text = "Lirik untuk lagu ini belum tersedia.",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = "Dukungan lirik penuh hadir di pembaruan berikutnya.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    Spacer(Modifier.height(24.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Rounded.Lyrics,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "Sumber lirik sedang disiapkan",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-
-                    Spacer(Modifier.height(28.dp))
-                    Spacer(Modifier.navigationBarsPadding())
-                }
+                LyricsSheet(
+                    track = track,
+                    state = lyricsState,
+                    positionMs = state.positionMs,
+                    onSeek = onSeek,
+                    onRetry = { lyricsAttempt++ },
+                )
             }
         }
     }
@@ -764,8 +727,18 @@ private fun PlayerTopBar(
 
 @Composable
 private fun LyricsPreview(
+    state: LyricsUiState,
     onClick: () -> Unit,
 ) {
+    val label = when (state) {
+        is LyricsUiState.Loading -> "Lirik · memuat…"
+        is LyricsUiState.Ready -> if (state.lyrics.synced) {
+            "Lirik tersinkron"
+        } else {
+            "Lirik"
+        }
+        is LyricsUiState.Unavailable -> "Lirik belum tersedia"
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -775,7 +748,7 @@ private fun LyricsPreview(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "Lirik · segera hadir",
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = PlayerInk.copy(alpha = 0.7f),
             modifier = Modifier.weight(1f),

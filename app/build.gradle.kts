@@ -12,8 +12,8 @@ android {
         applicationId = "com.dufimep.horizon"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.4.0"
+        versionCode = 7
+        versionName = "0.5.0"
 
         vectorDrawables {
             useSupportLibrary = true
@@ -106,4 +106,6 @@ dependencies {
     implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.4")
+
+    testImplementation("junit:junit:4.13.2")
 }
