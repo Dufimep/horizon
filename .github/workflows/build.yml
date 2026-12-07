@@ -86,11 +86,13 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.1**
-          - Cari lagu di YouTube Music
-          - Putar audio + background playback
-          - Mini player dan layar Now Playing
-          - Queue, shuffle, repeat
+          **Fitur v0.2**
+          - Radio pintar: lagu serupa ditambahkan otomatis saat antrean hampir habis
+          - Rekomendasi "Untukmu" dari lagu & artis yang paling sering kamu putar
+          - Logo baru, splash gelap, ikon adaptif
+          - Cari lagu, streaming audio, background playback
+          - Mini player dan layar Now Playing imersif
+          - Queue, shuffle, repeat, seek bar dengan sisa waktu
           - Tema Sistem / Terang / Gelap
 
           **Catatan:** ini klien tidak resmi YouTube Music, tidak berafiliasi dengan Google.

@@ -3,6 +3,7 @@ package com.dufimep.horizon.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -23,6 +24,7 @@ class SettingsRepository(
     private val context: Context,
 ) {
     private val themeKey = stringPreferencesKey("theme_mode")
+    private val autoRadioKey = booleanPreferencesKey("auto_radio")
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
@@ -30,9 +32,19 @@ class SettingsRepository(
             ThemeMode.entries.firstOrNull { it.name == preferences[themeKey] } ?: ThemeMode.SYSTEM
         }
 
+    val autoRadio: Flow<Boolean> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences -> preferences[autoRadioKey] ?: true }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { preferences ->
             preferences[themeKey] = mode.name
+        }
+    }
+
+    suspend fun setAutoRadio(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[autoRadioKey] = enabled
         }
     }
 }

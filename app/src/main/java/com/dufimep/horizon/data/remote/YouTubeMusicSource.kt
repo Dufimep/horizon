@@ -41,6 +41,43 @@ class YouTubeMusicSource(
         }
     }
 
+    /**
+     * YouTube's per-video "radio" mix. The mix id is derived from the video id,
+     * so every track gets a ready-made queue of similar songs.
+     */
+    suspend fun mixTracks(videoId: String): List<Track> = withContext(Dispatchers.IO) {
+        if (videoId.isBlank()) return@withContext emptyList()
+
+        runCatching {
+            val handler = service.playlistLHFactory.fromUrl(
+                "https://www.youtube.com/playlist?list=RDAMVM$videoId",
+            )
+            val extractor = service.getPlaylistExtractor(handler)
+            extractor.fetchPage()
+            extractor.initialPage.items.mapNotNull { item ->
+                (item as? StreamInfoItem)?.toTrack()
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    /** Fallback: YouTube's related videos, then a plain "artist mix" search. */
+    suspend fun relatedTracks(videoId: String, seed: Track): List<Track> =
+        withContext(Dispatchers.IO) {
+            val related = runCatching {
+                val handler = service.streamLHFactory.fromId(videoId)
+                val extractor = service.getStreamExtractor(handler)
+                extractor.fetchPage()
+                extractor.relatedStreams?.items?.mapNotNull { item ->
+                    (item as? StreamInfoItem)?.toTrack()
+                }.orEmpty()
+            }.getOrDefault(emptyList())
+
+            related.ifEmpty {
+                runCatching { searchSongs("${seed.artist} mix") }
+                    .getOrDefault(emptyList())
+            }
+        }
+
     fun resolveStreamUrl(videoId: String): String {
         val handler = service.streamLHFactory.fromId(videoId)
         val extractor = service.getStreamExtractor(handler)

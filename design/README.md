@@ -13,9 +13,13 @@ Mockup UI Horizon dibuat dengan [FigCraft](https://getartcraft.com/apps/figcraft
 
 ## Layar
 
-1. **Home** — hero, pencarian, chip cepat, riwayat, mini player, bottom nav.
-2. **Search** — field pencarian, hasil lagu, saran pencarian, mini player.
-3. **Now Playing** — artwork besar, judul/artis, progress, kontrol, tombol Lirik/Antrean.
+1. **Home** — header, sapaan, pencarian, chip cepat, kartu “Lanjutkan”, genre, dan teaser rekomendasi “Untukmu”, mini player.
+2. **Search** — field pencarian, saran, grid genre, lagu terakhir diputar, mini player.
+3. **Now Playing** — artwork dengan glow, judul/artis, preview lirik, seek bar kustom dengan sisa waktu, kontrol minimal, dan status Radio otomatis.
+
+Mockup mengikuti UI **v0.2.0**: aurora gradient, kartu genre, mini player mengambang, radio pintar, dan tipografi Plus Jakarta Sans.
+
+Logo Horizon berasal dari `logo-source.jpg` (mark HZ hitam di atas putih). `process_logo.py` menghapus background dengan alpha lembut lalu menghasilkan `drawable-nodpi/ic_logo_mark.png`, foreground adaptive icon, ikon splash, dan render dokumentasi di `docs/`.
 
 ## Regenerate
 

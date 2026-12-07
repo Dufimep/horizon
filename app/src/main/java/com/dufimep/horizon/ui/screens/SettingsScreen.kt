@@ -1,23 +1,43 @@
 package com.dufimep.horizon.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,107 +49,228 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.dufimep.horizon.BuildConfig
+import com.dufimep.horizon.R
+import com.dufimep.horizon.playback.PlaybackManager
 import com.dufimep.horizon.settings.SettingsRepository
 import com.dufimep.horizon.settings.ThemeMode
+import com.dufimep.horizon.ui.components.AuroraBackground
+import com.dufimep.horizon.ui.components.SectionHeader
+import com.dufimep.horizon.ui.components.pressScale
+import com.dufimep.horizon.ui.theme.HorizonGradients
 import kotlinx.coroutines.launch
+
+private const val REPO_URL = "https://github.com/Dufimep/horizon"
 
 @Composable
 fun SettingsScreen(
     settingsRepository: SettingsRepository,
+    playbackManager: PlaybackManager,
 ) {
     val themeMode by settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+    val autoRadio by settingsRepository.autoRadio.collectAsState(initial = true)
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var showLicenses by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp),
-    ) {
-        Spacer(Modifier.height(18.dp))
-        Text(
-            text = "Pengaturan",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(Modifier.height(20.dp))
+    fun openLink(url: String) {
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
 
-        SectionCard(title = "Tampilan") {
-            Text(
-                text = "Tema",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ThemeMode.entries.forEach { mode ->
-                    FilterChip(
-                        selected = themeMode == mode,
-                        onClick = {
-                            scope.launch { settingsRepository.setThemeMode(mode) }
-                        },
-                        label = {
-                            Text(
-                                when (mode) {
-                                    ThemeMode.SYSTEM -> "Sistem"
-                                    ThemeMode.LIGHT -> "Terang"
-                                    ThemeMode.DARK -> "Gelap"
-                                },
-                            )
-                        },
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
+        AuroraBackground(
+            colors = HorizonGradients.Rose,
+            intensity = 0.6f,
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 28.dp),
+        ) {
+            item {
+                Text(
+                    text = "Pengaturan",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Sesuaikan Horizon dengan caramu.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            item {
+                Spacer(Modifier.height(20.dp))
+                ProfileCard()
+            }
+
+            item {
+                Spacer(Modifier.height(26.dp))
+                SectionHeader(
+                    title = "Tampilan",
+                    subtitle = "Pilih tema yang paling nyaman",
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ThemeMode.entries.forEach { mode ->
+                        ThemeTile(
+                            mode = mode,
+                            selected = themeMode == mode,
+                            modifier = Modifier.weight(1f),
+                            onClick = { scope.launch { settingsRepository.setThemeMode(mode) } },
+                        )
+                    }
+                }
+            }
+
+            item {
+                Spacer(Modifier.height(26.dp))
+                SectionHeader(
+                    title = "Pemutaran",
+                    subtitle = "Radio pintar dan rekomendasi",
+                )
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                            RoundedCornerShape(24.dp),
+                        ),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    ToggleRow(
+                        icon = Icons.Rounded.Radio,
+                        title = "Radio otomatis",
+                        subtitle = "Setelah antrean habis, Horizon memutar lagu yang mirip.",
+                        checked = autoRadio,
+                        onCheckedChange = playbackManager::setAutoplay,
                     )
                 }
             }
-        }
 
-        Spacer(Modifier.height(14.dp))
-
-        SectionCard(title = "Tentang") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+            item {
+                Spacer(Modifier.height(26.dp))
+                SectionHeader(
+                    title = "Sumber musik",
+                    subtitle = "Tanpa akun, tanpa langganan",
                 )
-                Spacer(Modifier.height(0.dp))
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                            RoundedCornerShape(24.dp),
+                        ),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    Column {
+                        InfoRow(
+                            icon = Icons.Rounded.MusicNote,
+                            title = "Katalog online",
+                            subtitle = "Pencarian dan metadata lagu",
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
+                        )
+                        InfoRow(
+                            icon = Icons.Rounded.Code,
+                            title = "NewPipeExtractor",
+                            subtitle = "Ekstraksi audio hingga 128 kbps",
+                        )
+                    }
+                }
             }
-            Text(
-                text = "Horizon",
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Versi ${BuildConfig.VERSION_NAME}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Pemutar musik open source untuk Android. Dibuat dengan Kotlin, Jetpack Compose, Media3, dan NewPipeExtractor.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Sumber musik: YouTube Music (klien tidak resmi). Gunakan dengan bijak.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(14.dp))
-            TextButton(onClick = { showLicenses = true }) {
-                Text("Lisensi open source")
+
+            item {
+                Spacer(Modifier.height(26.dp))
+                SectionHeader(
+                    title = "Tentang",
+                    subtitle = "Open source, dibuat dengan bangga",
+                )
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                            RoundedCornerShape(24.dp),
+                        ),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    Column {
+                        SettingsRow(
+                            icon = Icons.Rounded.Info,
+                            title = "Versi",
+                            subtitle = "Horizon ${BuildConfig.VERSION_NAME} · GPL-3.0",
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
+                        )
+                        SettingsRow(
+                            icon = Icons.Rounded.OpenInNew,
+                            title = "Repositori GitHub",
+                            subtitle = "Dufimep/horizon",
+                            onClick = { openLink(REPO_URL) },
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
+                        )
+                        SettingsRow(
+                            icon = Icons.Rounded.Code,
+                            title = "Lisensi open source",
+                            subtitle = "GNU GPL v3.0 dan lainnya",
+                            onClick = { showLicenses = true },
+                        )
+                    }
+                }
+            }
+
+            item {
+                Spacer(Modifier.height(26.dp))
+                Text(
+                    text = "Dibuat dengan ♥ untuk musik.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Proyek open source independen.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                )
             }
         }
-
-        Spacer(Modifier.height(28.dp))
-        Text(
-            text = "Dibuat dengan ♥ untuk musik.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-        )
-        Spacer(Modifier.height(24.dp))
     }
 
     if (showLicenses) {
@@ -143,7 +284,8 @@ fun SettingsScreen(
                         "AndroidX Media3 — Apache-2.0\n" +
                         "Jetpack Compose — Apache-2.0\n" +
                         "Coil — Apache-2.0\n" +
-                        "OkHttp — Apache-2.0",
+                        "OkHttp — Apache-2.0\n" +
+                        "Plus Jakarta Sans — SIL OFL 1.1",
                 )
             },
             confirmButton = {
@@ -156,23 +298,340 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SectionCard(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+private fun ProfileCard() {
+    val shape = RoundedCornerShape(30.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape),
     ) {
-        Column(Modifier.padding(18.dp)) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(Brush.linearGradient(HorizonGradients.Violet)),
+        )
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(
+                color = Color.White.copy(alpha = 0.13f),
+                radius = size.width * 0.38f,
+                center = Offset(size.width * 0.96f, size.height * 0.02f),
+            )
+            drawCircle(
+                color = Color.Black.copy(alpha = 0.07f),
+                radius = size.width * 0.3f,
+                center = Offset(size.width * 0.06f, size.height * 1.05f),
+            )
+        }
+
+        Row(
+            modifier = Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.18f))
+                    .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_logo_mark),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(40.dp),
+                )
+            }
+
+            Spacer(Modifier.width(14.dp))
+
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Horizon",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "v${BuildConfig.VERSION_NAME} · GPL-3.0",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.8f),
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.16f))
+                    .border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(50))
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+            ) {
+                Text(
+                    text = "OPEN SOURCE",
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 0.8.sp,
+                    color = Color.White,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeTile(
+    mode: ThemeMode,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(20.dp)
+    val (label, icon) = when (mode) {
+        ThemeMode.SYSTEM -> "Sistem" to Icons.Rounded.BrightnessAuto
+        ThemeMode.LIGHT -> "Terang" to Icons.Rounded.LightMode
+        ThemeMode.DARK -> "Gelap" to Icons.Rounded.DarkMode
+    }
+
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .border(
+                width = if (selected) 1.6.dp else 1.dp,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+                },
+                shape = shape,
+            )
+            .pressScale(onClick = onClick)
+            .padding(9.dp),
+    ) {
+        ThemePreview(mode = mode)
+
+        Spacer(Modifier.height(8.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.size(14.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(13.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemePreview(mode: ThemeMode) {
+    val background = when (mode) {
+        ThemeMode.SYSTEM -> Brush.horizontalGradient(listOf(Color(0xFFFBF8FF), Color(0xFF101015)))
+        ThemeMode.LIGHT -> Brush.linearGradient(listOf(Color(0xFFFBF8FF), Color(0xFFF1EDFB)))
+        ThemeMode.DARK -> Brush.linearGradient(listOf(Color(0xFF1D1D26), Color(0xFF101015)))
+    }
+    val barColor = when (mode) {
+        ThemeMode.SYSTEM -> Color(0xFF7C6CFF)
+        ThemeMode.LIGHT -> Color(0xFF5B4FE8)
+        ThemeMode.DARK -> Color(0xFFC5C0FF)
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(38.dp)
+            .clip(RoundedCornerShape(11.dp))
+            .background(background),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.62f)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(barColor),
+            )
+            Spacer(Modifier.height(4.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.4f)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(barColor.copy(alpha = 0.4f)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ToggleRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(19.dp),
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall,
             )
-            Spacer(Modifier.height(12.dp))
-            content()
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
+    }
+}
+
+@Composable
+private fun InfoRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+) {    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(19.dp),
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: (() -> Unit)? = null,
+) {
+    val base = Modifier
+        .fillMaxWidth()
+        .let { modifier ->
+            if (onClick != null) modifier.pressScale(onClick = onClick) else modifier
+        }
+        .padding(horizontal = 16.dp, vertical = 14.dp)
+
+    Row(
+        modifier = base,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(19.dp),
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (onClick != null) {
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }

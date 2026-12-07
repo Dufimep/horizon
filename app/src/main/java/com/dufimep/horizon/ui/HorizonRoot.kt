@@ -151,8 +151,12 @@ fun HorizonRoot(container: AppContainer) {
                 HomeScreen(
                     history = history,
                     currentTrackId = playerState.currentTrack?.id,
+                    recommendationEngine = container.recommendationEngine,
                     onOpenSearch = { query -> navController.navigate(Routes.search(query)) },
                     onPlayHistory = { tracks, index ->
+                        container.playbackManager.play(tracks, index)
+                    },
+                    onPlayRecommendations = { tracks, index ->
                         container.playbackManager.play(tracks, index)
                     },
                 )
@@ -179,12 +183,20 @@ fun HorizonRoot(container: AppContainer) {
 
             composable(Routes.LIBRARY) {
                 LibraryScreen(
+                    history = history,
+                    currentTrackId = playerState.currentTrack?.id,
                     onOpenSearch = { navController.navigate(Routes.search()) },
+                    onPlayHistory = { tracks, index ->
+                        container.playbackManager.play(tracks, index)
+                    },
                 )
             }
 
             composable(Routes.SETTINGS) {
-                SettingsScreen(settingsRepository = container.settingsRepository)
+                SettingsScreen(
+                    settingsRepository = container.settingsRepository,
+                    playbackManager = container.playbackManager,
+                )
             }
 
             composable(
@@ -212,9 +224,7 @@ fun HorizonRoot(container: AppContainer) {
                     onShuffle = container.playbackManager::setShuffle,
                     onRepeat = container.playbackManager::cycleRepeat,
                     onPlayAt = container.playbackManager::playAt,
-                    onLyrics = {
-                        scope.launch { snackbarHostState.showSnackbar("Lirik hadir di v0.3") }
-                    },
+                    onAutoplay = container.playbackManager::setAutoplay,
                 )
             }
         }

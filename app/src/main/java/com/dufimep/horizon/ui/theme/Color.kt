@@ -57,3 +57,18 @@ val HorizonDarkColors = darkColorScheme(
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
 )
+
+/** Gradient sets used across cards, artwork placeholders and the player backdrop. */
+object HorizonGradients {
+    val Violet = listOf(Color(0xFF7C6CFF), Color(0xFFB388FF))
+    val Sunset = listOf(Color(0xFFFF9A62), Color(0xFFFF5C8A))
+    val Mint = listOf(Color(0xFF34E4D0), Color(0xFF12A594))
+    val Ocean = listOf(Color(0xFF5AC8FA), Color(0xFF4C6FFF))
+    val Rose = listOf(Color(0xFFFF8FB1), Color(0xFFC26BFF))
+    val Night = listOf(Color(0xFF23233A), Color(0xFF111118))
+
+    val All = listOf(Violet, Sunset, Mint, Ocean, Rose)
+
+    fun forId(id: String): List<Color> =
+        All[(id.hashCode() and Int.MAX_VALUE) % All.size]
+}

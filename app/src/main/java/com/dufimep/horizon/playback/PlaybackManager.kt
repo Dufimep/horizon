@@ -8,7 +8,10 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.dufimep.horizon.data.RecommendationEngine
+import com.dufimep.horizon.data.TasteRepository
 import com.dufimep.horizon.data.Track
+import com.dufimep.horizon.settings.SettingsRepository
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -46,10 +50,15 @@ data class PlayerUiState(
     val queue: List<QueueEntry> = emptyList(),
     val currentIndex: Int = -1,
     val error: String? = null,
+    val autoplayEnabled: Boolean = true,
+    val radioLoading: Boolean = false,
 )
 
 class PlaybackManager(
     private val context: Context,
+    private val settingsRepository: SettingsRepository,
+    private val tasteRepository: TasteRepository,
+    private val recommendationEngine: RecommendationEngine,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val knownTracks = mutableMapOf<String, Track>()
@@ -57,7 +66,15 @@ class PlaybackManager(
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
     private var tickerJob: Job? = null
+    private var settingsJob: Job? = null
+    private var radioJob: Job? = null
     private var lastError: String? = null
+
+    private var autoplayEnabled = true
+    private var radioSeed: Track? = null
+    private var queueGeneration = 0
+    private var extending = false
+    private var pendingNext = false
 
     private val _state = MutableStateFlow(PlayerUiState())
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
@@ -75,15 +92,27 @@ class PlaybackManager(
             val track = mediaItem?.mediaId?.let { knownTracks[it] }
             if (track != null) {
                 _history.update { current ->
-                    (listOf(track) + current.filterNot { it.id == track.id }).take(12)
+                    (listOf(track) + current.filterNot { it.id == track.id }).take(24)
                 }
+                tasteRepository.recordPlay(track)
             }
             syncState()
+            maybeExtendRadio()
         }
 
         override fun onPlayerError(error: PlaybackException) {
             lastError = error.message ?: error.errorCodeName
             syncState()
+        }
+    }
+
+    init {
+        settingsJob = scope.launch {
+            settingsRepository.autoRadio.collect { enabled ->
+                autoplayEnabled = enabled
+                if (enabled) maybeExtendRadio()
+                syncState()
+            }
         }
     }
 
@@ -101,6 +130,7 @@ class PlaybackManager(
                         connectedController.addListener(listener)
                         startTicker()
                         syncState()
+                        maybeExtendRadio()
                     }
                     .onFailure { throwable ->
                         lastError = throwable.message
@@ -118,21 +148,34 @@ class PlaybackManager(
         val safeIndex = index.coerceIn(0, tracks.lastIndex)
         tracks.forEach { knownTracks[it.id] = it }
 
+        radioSeed = tracks[safeIndex]
+        queueGeneration++
+        radioJob?.cancel()
+        radioJob = null
+        pendingNext = false
+        extending = false
+
         player.setMediaItems(tracks.map { it.toMediaItem() }, safeIndex, 0L)
         player.prepare()
         player.play()
 
         val track = tracks[safeIndex]
         _history.update { current ->
-            (listOf(track) + current.filterNot { it.id == track.id }).take(12)
+            (listOf(track) + current.filterNot { it.id == track.id }).take(24)
         }
+        syncState()
+        maybeExtendRadio()
     }
 
     fun playAt(index: Int) {
         val player = controller ?: return
         if (index !in 0 until player.mediaItemCount) return
+        knownTracks[player.getMediaItemAt(index).mediaId]?.let { radioSeed = it }
+        pendingNext = false
         player.seekToDefaultPosition(index)
         player.play()
+        syncState()
+        maybeExtendRadio()
     }
 
     fun toggle() {
@@ -141,6 +184,10 @@ class PlaybackManager(
             player.pause()
         } else {
             if (player.playbackState == Player.STATE_ENDED) {
+                if (!player.hasNextMediaItem() && autoplayEnabled) {
+                    maybeExtendRadio(force = true, playAfter = true)
+                    return
+                }
                 player.seekToDefaultPosition()
             }
             player.play()
@@ -148,7 +195,15 @@ class PlaybackManager(
     }
 
     fun next() {
-        controller?.seekToNext()
+        val player = controller ?: return
+        if (player.hasNextMediaItem()) {
+            player.seekToNext()
+            maybeExtendRadio()
+            return
+        }
+        if (autoplayEnabled) {
+            maybeExtendRadio(force = true, playAfter = true)
+        }
     }
 
     fun previous() {
@@ -169,6 +224,88 @@ class PlaybackManager(
             Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
             Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
             else -> Player.REPEAT_MODE_OFF
+        }
+    }
+
+    fun setAutoplay(enabled: Boolean) {
+        autoplayEnabled = enabled
+        _state.update { it.copy(autoplayEnabled = enabled) }
+        scope.launch { settingsRepository.setAutoRadio(enabled) }
+        if (enabled) maybeExtendRadio()
+        syncState()
+    }
+
+    /**
+     * Keeps the queue alive: when the listener gets close to the end, a fresh
+     * batch of similar songs is appended in the background.
+     */
+    private fun maybeExtendRadio(force: Boolean = false, playAfter: Boolean = false) {
+        val player = controller ?: return
+        if (!autoplayEnabled) return
+        if (player.mediaItemCount == 0) return
+
+        val index = player.currentMediaItemIndex
+        val remaining = player.mediaItemCount - 1 - index
+        if (!force && remaining > PREFETCH_AHEAD) return
+
+        if (radioJob?.isActive == true) {
+            if (playAfter) pendingNext = true
+            return
+        }
+
+        val seed = radioSeed
+            ?: player.currentMediaItem?.mediaId?.let { knownTracks[it] }
+            ?: return
+        val generation = queueGeneration
+
+        radioJob = scope.launch {
+            extending = true
+            syncState()
+
+            val existingIds = buildSet {
+                for (itemIndex in 0 until player.mediaItemCount) {
+                    add(player.getMediaItemAt(itemIndex).mediaId)
+                }
+            }
+
+            var additions = recommendationEngine.autoplayTracks(
+                seed = seed,
+                excludeIds = existingIds,
+                limit = RADIO_BATCH,
+            )
+
+            if (additions.isEmpty()) {
+                val current = player.currentMediaItem?.mediaId?.let { knownTracks[it] }
+                if (current != null && current.id != seed.id) {
+                    additions = recommendationEngine.autoplayTracks(
+                        seed = current,
+                        excludeIds = existingIds,
+                        limit = RADIO_BATCH,
+                    )
+                }
+            }
+
+            if (generation == queueGeneration) {
+                if (autoplayEnabled && additions.isNotEmpty()) {
+                    additions.forEach { knownTracks[it.id] = it }
+                    player.addMediaItems(additions.map { it.toMediaItem() })
+                }
+                if (playAfter && player.hasNextMediaItem()) {
+                    player.seekToNext()
+                    player.play()
+                }
+            }
+
+            extending = false
+            syncState()
+
+            if (pendingNext) {
+                pendingNext = false
+                if (player.hasNextMediaItem()) {
+                    player.seekToNext()
+                    player.play()
+                }
+            }
         }
     }
 
@@ -219,11 +356,13 @@ class PlaybackManager(
             durationMs = player.duration.takeIf { it > 0 } ?: 0L,
             shuffle = player.shuffleModeEnabled,
             repeatMode = player.repeatMode,
-            hasNext = player.hasNextMediaItem(),
+            hasNext = player.hasNextMediaItem() || autoplayEnabled,
             hasPrevious = player.hasPreviousMediaItem(),
             queue = buildQueue(player),
             currentIndex = index,
             error = lastError,
+            autoplayEnabled = autoplayEnabled,
+            radioLoading = extending,
         )
     }
 
@@ -242,9 +381,18 @@ class PlaybackManager(
     fun release() {
         tickerJob?.cancel()
         tickerJob = null
+        settingsJob?.cancel()
+        settingsJob = null
+        radioJob?.cancel()
+        radioJob = null
         controller?.removeListener(listener)
         controller = null
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
+    }
+
+    private companion object {
+        const val PREFETCH_AHEAD = 4
+        const val RADIO_BATCH = 12
     }
 }

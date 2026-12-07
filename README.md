@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-white.png">
+    <img src="docs/logo.png" width="92" alt="Logo Horizon">
+  </picture>
+</p>
+
 # Horizon
 
 [![Rilis](https://img.shields.io/github/v/release/Dufimep/horizon?label=rilis&color=5B4FE8)](https://github.com/Dufimep/horizon/releases/latest)
@@ -5,7 +12,7 @@
 [![Lisensi](https://img.shields.io/github/license/Dufimep/horizon?label=lisensi&color=5B4FE8)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-5B4FE8)](https://github.com/Dufimep/horizon/releases/latest)
 
-Pemutar musik open source untuk Android. Streaming dari YouTube Music, dengan UI Material 3 yang bersih dan animasi ringan.
+Pemutar musik open source untuk Android. Streaming dari YouTube Music dengan antarmuka premium: tipografi Plus Jakarta Sans, gradien aurora, dan animasi ringan. Ada radio pintar yang otomatis memutar lagu serupa setelah antrean habis.
 
 ## Tampilan
 
@@ -44,24 +51,28 @@ Atau buka halaman [Releases](https://github.com/Dufimep/horizon/releases/latest)
 2. Tambahkan `https://github.com/Dufimep/horizon`.
 3. Obtainium akan memantau rilis GitHub dan menawarkan update otomatis.
 
-## Fitur v0.1
+## Fitur
 
 - Cari lagu di YouTube Music
 - Putar audio tanpa iklan
 - Background playback + notifikasi media
-- Mini player dan layar Now Playing
-- Queue, shuffle, repeat
-- Tema Sistem / Terang / Gelap
-- UI Material 3, edge-to-edge, animasi halus tanpa efek berat
+- Mini player mengambang dan layar Now Playing dengan artwork glow
+- Queue, shuffle, repeat, seek bar kustom
+- Radio otomatis: lagu serupa ditambahkan sendiri saat antrean hampir habis
+- Rekomendasi “Untukmu” berdasarkan artis yang paling sering kamu putar
+- Hero "Lanjutkan", kartu genre, dan riwayat sesi di Home
+- Tema Sistem / Terang / Gelap dengan pemilih visual
+- UI premium: Plus Jakarta Sans, aurora gradient, animasi tekan halus
 
 ## Roadmap
 
-- v0.2: favorit, playlist, riwayat permanen
-- v0.3: lirik tersinkron
-- v0.4: unduh / offline
-- v0.5: login & sinkron akun YouTube Music
-- v0.6: equalizer, sleep timer, crossfade
-- v0.7: widget, Android Auto
+- v0.2: radio pintar, rekomendasi personal, logo baru
+- v0.3: favorit, playlist, riwayat permanen
+- v0.4: lirik tersinkron
+- v0.5: unduh / offline
+- v0.6: login & sinkron akun YouTube Music
+- v0.7: equalizer, sleep timer, crossfade
+- v0.8: widget, Android Auto
 - v1.0: polish
 
 ## Teknologi
@@ -86,6 +97,12 @@ Build rilis otomatis lewat GitHub Actions setiap push ke `main`. Saat tag `v*` d
 ### Signing
 
 Release publik memakai keystore yang disimpan sebagai GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Tanpa secrets tersebut, build rilis otomatis memakai debug signing agar CI tetap jalan.
+
+## Radio pintar
+
+Setiap lagu punya “mix” YouTube Music berisi lagu-lagu yang mirip. Horizon mengambil mix itu di latar belakang, membuang lagu yang sudah pernah diputar, lalu menambahkan sekitar 12 lagu ke antrean sebelum lagu terakhir habis. Profil selera lokal (artis dan lagu yang paling sering diputar) dipakai untuk mendahulukan artis favoritmu — jadi kalau kamu mulai dari Tulus, lanjutannya tetap terasa satu suasana.
+
+Rekomendasi “Untukmu” di Home memakai sinyal yang sama: lagu terakhir diputar + artis paling sering diputar. Radio bisa dimatikan kapan saja lewat Pengaturan → Pemutaran atau tombol Radio otomatis di layar Now Playing.
 
 ## Cara kerja stream
 
