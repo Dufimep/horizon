@@ -3,4 +3,12 @@
     <color name="window_bg">#FBF8FF</color>
     <color name="splash_bg">#0B0B12</color>
     <color name="launcher_bg">#5B4FE8</color>
+
+    <color name="widget_background">#F213131B</color>
+    <color name="widget_border">#26FFFFFF</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_muted">#B3FFFFFF</color>
+    <color name="widget_accent">#FFC5C0FF</color>
+    <color name="widget_accent_ink">#FF14141C</color>
+    <color name="widget_progress_track">#33FFFFFF</color>
 </resources>

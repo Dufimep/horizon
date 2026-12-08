@@ -90,7 +90,10 @@ private val navItems = listOf(
 )
 
 @Composable
-fun HorizonRoot(container: AppContainer) {
+fun HorizonRoot(
+    container: AppContainer,
+    openPlayerRequest: Int = 0,
+) {
     val navController = rememberNavController()
     val playerState by container.playbackManager.state.collectAsStateWithLifecycle()
     val history by container.playbackManager.history.collectAsStateWithLifecycle()
@@ -99,6 +102,14 @@ fun HorizonRoot(container: AppContainer) {
 
     LaunchedEffect(Unit) {
         container.updateRepository.checkIfDue()
+    }
+
+    LaunchedEffect(openPlayerRequest) {
+        if (openPlayerRequest > 0) {
+            navController.navigate(Routes.PLAYER) {
+                launchSingleTop = true
+            }
+        }
     }
 
     val backStackEntry by navController.currentBackStackEntryAsState()

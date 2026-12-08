@@ -24,7 +24,7 @@ import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-@OptIn(UnstableApi::class)
+@androidx.annotation.OptIn(UnstableApi::class)
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 

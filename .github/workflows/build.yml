@@ -86,7 +86,12 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.11**
+          **Fitur v0.12**
+          - Widget Now Playing di layar utama: artwork, judul, artis, dan progress lagu
+          - Kontrol langsung dari widget: putar/jeda, lagu berikutnya, dan sebelumnya
+          - Dua tata letak responsif: ringkas 2x2 dengan artwork penuh dan lebar 4x2
+          - Ketuk widget untuk membuka layar Now Playing di aplikasi
+          - Widget mengikuti bahasa aplikasi Indonesia atau English
           - Deteksi lirik otomatis untuk semua lagu, dengan LRCLIB sebagai sumber utama
           - Cadangan NetEase saat LRCLIB tidak punya hasil, termasuk lirik terjemahan dan romanisasi
           - Terjemahan lirik otomatis ke Indonesia atau English bila sumbernya belum sesuai

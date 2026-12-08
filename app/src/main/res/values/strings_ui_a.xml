@@ -53,6 +53,13 @@
     <string name="a_home_history_count">%1$d lagu di sesi ini</string>
     <string name="a_home_version">Horizon v%1$s</string>
     <string name="a_home_tagline">musik, tanpa bising</string>
+
+    <!-- Home screen widget -->
+    <string name="a_widget_name">Horizon</string>
+    <string name="a_widget_description">Lagu yang sedang diputar, lengkap dengan kontrol putar</string>
+    <string name="a_widget_empty_title">Belum ada lagu</string>
+    <string name="a_widget_empty_artist">Buka Horizon untuk mulai memutar</string>
+    <string name="a_widget_artwork">Artwork lagu</string>
     <string name="a_home_total_session">Total sesi %1$s</string>
     <string name="a_home_continue_kicker">LANJUTKAN</string>
     <string name="a_home_play_again">Putar lagi</string>

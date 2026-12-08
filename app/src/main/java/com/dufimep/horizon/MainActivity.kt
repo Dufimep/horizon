@@ -1,14 +1,15 @@
 package com.dufimep.horizon
 
-import android.content.Context
-import android.content.res.Configuration
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -18,16 +19,23 @@ import com.dufimep.horizon.settings.AppFont
 import com.dufimep.horizon.settings.AppLanguage
 import com.dufimep.horizon.settings.AppTextSize
 import com.dufimep.horizon.settings.ThemeMode
+import com.dufimep.horizon.settings.localizedFor
 import com.dufimep.horizon.ui.HorizonRoot
 import com.dufimep.horizon.ui.theme.HorizonTheme
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+
+    private var openPlayerRequest by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        if (intent?.getBooleanExtra(EXTRA_OPEN_PLAYER, false) == true) {
+            openPlayerRequest++
+            intent.removeExtra(EXTRA_OPEN_PLAYER)
+        }
 
         val container = (application as HorizonApp).container
 
@@ -58,17 +66,25 @@ class MainActivity : ComponentActivity() {
                     textSize = appTextSize,
                     accent = appAccent,
                 ) {
-                    HorizonRoot(container = container)
+                    HorizonRoot(
+                        container = container,
+                        openPlayerRequest = openPlayerRequest,
+                    )
                 }
             }
         }
     }
-}
 
-private fun Context.localizedFor(language: AppLanguage): Context {
-    val tag = language.tag ?: return this
-    val locale = Locale.forLanguageTag(tag)
-    val configuration = Configuration(resources.configuration)
-    configuration.setLocale(locale)
-    return createConfigurationContext(configuration)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) {
+            openPlayerRequest++
+            intent.removeExtra(EXTRA_OPEN_PLAYER)
+        }
+    }
+
+    companion object {
+        const val EXTRA_OPEN_PLAYER = "com.dufimep.horizon.OPEN_PLAYER"
+    }
 }

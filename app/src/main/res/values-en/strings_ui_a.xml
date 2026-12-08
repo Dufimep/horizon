@@ -53,6 +53,13 @@
     <string name="a_home_history_count">%1$d songs this session</string>
     <string name="a_home_version">Horizon v%1$s</string>
     <string name="a_home_tagline">music, without noise</string>
+
+    <!-- Home screen widget -->
+    <string name="a_widget_name">Horizon</string>
+    <string name="a_widget_description">Now playing with playback controls</string>
+    <string name="a_widget_empty_title">Nothing playing</string>
+    <string name="a_widget_empty_artist">Open Horizon to start playing</string>
+    <string name="a_widget_artwork">Song artwork</string>
     <string name="a_home_total_session">Session total %1$s</string>
     <string name="a_home_continue_kicker">CONTINUE</string>
     <string name="a_home_play_again">Play again</string>

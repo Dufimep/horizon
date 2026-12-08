@@ -80,6 +80,7 @@ class PlaybackManager(
     private var lastError: String? = null
     private var crossfadeSeconds = 0
     private var sleepEndsAt: Long? = null
+    private val pendingControllerActions = mutableListOf<() -> Unit>()
 
     private var autoplayEnabled = true
     private var radioSeed: Track? = null
@@ -149,6 +150,10 @@ class PlaybackManager(
                         startTicker()
                         syncState()
                         maybeExtendRadio()
+
+                        val pending = pendingControllerActions.toList()
+                        pendingControllerActions.clear()
+                        pending.forEach { action -> runCatching(action) }
                     }
                     .onFailure { throwable ->
                         lastError = throwable.message
@@ -224,6 +229,24 @@ class PlaybackManager(
 
     fun previous() {
         controller?.seekToPrevious()
+    }
+
+    /** Widget actions can arrive before the media controller finishes connecting. */
+    fun widgetToggle() = runWhenControllerReady { toggle() }
+
+    fun widgetNext() = runWhenControllerReady { next() }
+
+    fun widgetPrevious() = runWhenControllerReady { previous() }
+
+    private fun runWhenControllerReady(action: () -> Unit) {
+        if (controller != null) {
+            action()
+            return
+        }
+        if (pendingControllerActions.size >= MAX_PENDING_ACTIONS) {
+            pendingControllerActions.removeAt(0)
+        }
+        pendingControllerActions.add(action)
     }
 
     fun seekTo(positionMs: Long) {
@@ -487,5 +510,6 @@ class PlaybackManager(
     private companion object {
         const val PREFETCH_AHEAD = 4
         const val RADIO_BATCH = 12
+        const val MAX_PENDING_ACTIONS = 8
     }
 }

@@ -88,6 +88,7 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - Putar audio tanpa iklan
 - Background playback + notifikasi media
 - Mini player mengambang dan layar Now Playing full-screen: artwork memenuhi layar, metadata, dan kontrol di bawah seperti video player
+- Widget layar utama untuk lagu yang sedang diputar: artwork, judul/artis, progress, serta tombol putar, berikutnya, dan sebelumnya. Tersedia versi ringkas 2x2 dan lebar 4x2
 - Thumbnail resolusi tinggi otomatis sehingga artwork tetap tajam di layar besar
 - Queue, shuffle, repeat, seek bar kustom, plus tombol lirik, timer, bagikan, dan unduh di pemutar
 - Radio otomatis: lagu serupa ditambahkan sendiri saat antrean hampir habis, dengan chip ringkas di pemutar
@@ -121,7 +122,8 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - v0.9: kustom tampilan, Now Playing baru, lirik imersif ✅
 - v0.10: pemutar full-screen, artwork resolusi tinggi, aksi cepat ✅
 - v0.11: lirik multi-sumber, terjemahan otomatis, UI dwibahasa ✅
-- v1.0: widget, Android Auto, polish akhir
+- v0.12: widget Now Playing untuk layar utama ✅
+- v1.0: Android Auto, polish akhir
 
 ## Teknologi
 
