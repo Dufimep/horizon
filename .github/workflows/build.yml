@@ -86,21 +86,18 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.10**
-          - Now Playing full-screen: artwork memenuhi layar dengan scrim gelap yang lembut
-          - Thumbnail resolusi tinggi otomatis (maxresdefault → hqdefault) supaya artwork tidak buram
-          - Judul, artis, favorit, dan playlist menempel di bawah artwork seperti video player
-          - Tombol aksi bawah: lirik, timer tidur, bagikan, dan unduh offline
-          - Seek bar dengan waktu di bawah dan label kualitas AAC · 128 kbps
+          **Fitur v0.11**
+          - Deteksi lirik otomatis untuk semua lagu, dengan LRCLIB sebagai sumber utama
+          - Cadangan NetEase saat LRCLIB tidak punya hasil, termasuk lirik terjemahan dan romanisasi
+          - Terjemahan lirik otomatis ke Indonesia atau English bila sumbernya belum sesuai
+          - Romanisasi Jepang, Korea, dan Mandarin yang bisa dinyalakan di Pengaturan
+          - Cache lirik dan terjemahan per lagu, plus prefetch dua lagu berikutnya
+          - Pengaturan lirik: bahasa target, tampilkan teks asli, romanisasi, deteksi otomatis, dan bersihkan cache
+          - Bahasa aplikasi: Sistem, Indonesia, atau English — semua layar ikut berganti
           - Lirik imersif dengan backdrop artwork tajam, baris rata kiri, dan penanda aktif
-          - Kustom tampilan di Pengaturan: font Jakarta/Sans/Serif/Mono
-          - Ukuran teks Kecil, Normal, Besar, atau Ekstra
-          - Lima warna aksen: Violet, Laut, Senja, Mint, dan Mawar
-          - Radio otomatis kini berupa chip ringkas, bukan kartu besar di bawah kontrol
-          - Kartu pratinjau lirik langsung dengan baris aktif dan transisi halus
-          - Skeleton loading lirik, empty state baru, seek bar, dan kontrol putar di lembar lirik
-          - Ketuk baris lirik untuk melompat ke bagian itu
-          - Lirik tersinkron dari LRCLIB dengan cache
+          - Ketuk baris lirik untuk melompat; kontrol putar dan seek bar di lembar lirik
+          - Now Playing full-screen dengan artwork resolusi tinggi dan scrim lembut
+          - Kustom tampilan: font, ukuran teks, dan lima warna aksen
           - Tema Sistem / Terang / Gelap dengan pemilih visual
           - Saran pencarian, halaman artis, playlist publik, pencarian koleksi
           - Unduhan offline dengan 3 lagu paralel, resume, retry, dan kualitas pilihan

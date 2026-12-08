@@ -97,6 +97,9 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - Pencarian di koleksi dengan urutan Terbaru, Judul, Artis, atau Ukuran
 - Pembaruan bawaan: cek versi, unduh APK, verifikasi tanda tangan, lalu pasang
 - Lirik tersinkron dari LRCLIB dengan tampilan imersif: backdrop artwork tajam, baris rata kiri dengan penanda aktif, auto-scroll, skeleton loading, kontrol putar, dan ketuk baris untuk melompat
+- Deteksi lirik otomatis untuk semua lagu: LRCLIB plus cadangan NetEase, deteksi bahasa, dan prefetch lagu berikutnya
+- Terjemahan lirik otomatis ke Indonesia atau English, plus romanisasi Jepang/Korea/Mandarin, dengan cache per lagu
+- Bahasa aplikasi Indonesia atau English (mengikuti sistem secara bawaan); semua layar, dialog, dan pengaturan ikut berganti
 - Unduh lagu untuk offline: 3 unduhan paralel, resume, retry, kualitas pilihan, dan progres kecepatan
 - Unduhan cerdas: simpan favorit/riwayat otomatis di Wi-Fi dengan batas penyimpanan
 - Equalizer 5 band dengan preset Bass, Vokal, Treble, dan Ramaikan
@@ -117,6 +120,7 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - v0.8: saran pencarian, halaman artis, playlist publik, pencarian koleksi ✅
 - v0.9: kustom tampilan, Now Playing baru, lirik imersif ✅
 - v0.10: pemutar full-screen, artwork resolusi tinggi, aksi cepat ✅
+- v0.11: lirik multi-sumber, terjemahan otomatis, UI dwibahasa ✅
 - v1.0: widget, Android Auto, polish akhir
 
 ## Teknologi
