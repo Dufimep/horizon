@@ -20,6 +20,15 @@ enum class ThemeMode {
     DARK,
 }
 
+enum class AppLanguage(
+    val label: String,
+    val tag: String?,
+) {
+    SYSTEM("Sistem", null),
+    INDONESIAN("Indonesia", "id"),
+    ENGLISH("English", "en"),
+}
+
 enum class SmartDownloadMode {
     OFF,
     FAVORITES,
@@ -44,6 +53,7 @@ class SettingsRepository(
     private val appFontKey = stringPreferencesKey("app_font")
     private val appTextSizeKey = stringPreferencesKey("app_text_size")
     private val appAccentKey = stringPreferencesKey("app_accent")
+    private val appLanguageKey = stringPreferencesKey("app_language")
     private val lyricsLanguageKey = stringPreferencesKey("lyrics_language")
     private val lyricsShowOriginalKey = booleanPreferencesKey("lyrics_show_original")
     private val lyricsRomanizeKey = booleanPreferencesKey("lyrics_romanize")
@@ -74,6 +84,13 @@ class SettingsRepository(
         .map { preferences ->
             AppAccent.entries.firstOrNull { it.name == preferences[appAccentKey] }
                 ?: AppAccent.VIOLET
+        }
+
+    val appLanguage: Flow<AppLanguage> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            AppLanguage.entries.firstOrNull { it.name == preferences[appLanguageKey] }
+                ?: AppLanguage.SYSTEM
         }
 
     val autoRadio: Flow<Boolean> = context.dataStore.data
@@ -174,6 +191,12 @@ class SettingsRepository(
     suspend fun setAppAccent(accent: AppAccent) {
         context.dataStore.edit { preferences ->
             preferences[appAccentKey] = accent.name
+        }
+    }
+
+    suspend fun setAppLanguage(language: AppLanguage) {
+        context.dataStore.edit { preferences ->
+            preferences[appLanguageKey] = language.name
         }
     }
 

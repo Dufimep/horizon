@@ -73,6 +73,7 @@ import com.dufimep.horizon.playback.EqualizerController
 import com.dufimep.horizon.playback.PlaybackManager
 import com.dufimep.horizon.settings.AppAccent
 import com.dufimep.horizon.settings.AppFont
+import com.dufimep.horizon.settings.AppLanguage
 import com.dufimep.horizon.settings.AppTextSize
 import com.dufimep.horizon.settings.SettingsRepository
 import com.dufimep.horizon.settings.ThemeMode
@@ -101,6 +102,7 @@ fun SettingsScreen(
     val appFont by settingsRepository.appFont.collectAsState(initial = AppFont.JAKARTA)
     val appTextSize by settingsRepository.appTextSize.collectAsState(initial = AppTextSize.NORMAL)
     val appAccent by settingsRepository.appAccent.collectAsState(initial = AppAccent.VIOLET)
+    val appLanguage by settingsRepository.appLanguage.collectAsState(initial = AppLanguage.SYSTEM)
     val autoRadio by settingsRepository.autoRadio.collectAsState(initial = true)
     val autoUpdate by settingsRepository.autoUpdateCheck.collectAsState(initial = true)
     val updateState by updateRepository.state.collectAsStateWithLifecycle()
@@ -217,6 +219,49 @@ fun SettingsScreen(
                     settingsRepository = settingsRepository,
                     lyricsRepository = lyricsRepository,
                 )
+            }
+
+            item {
+                Spacer(Modifier.height(26.dp))
+                SectionHeader(
+                    title = "Bahasa aplikasi",
+                    subtitle = "Bahasa antarmuka Horizon",
+                )
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                            RoundedCornerShape(24.dp),
+                        ),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            AppLanguage.entries.forEach { language ->
+                                AppearanceChip(
+                                    label = language.label,
+                                    selected = appLanguage == language,
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
+                                        scope.launch {
+                                            settingsRepository.setAppLanguage(language)
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "Sistem mengikuti bahasa perangkat. Perubahan langsung diterapkan.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        )
+                    }
+                }
             }
 
             item {
