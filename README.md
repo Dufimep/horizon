@@ -87,15 +87,15 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - Simpan playlist publik ke koleksi lokal dengan satu ketukan
 - Putar audio tanpa iklan
 - Background playback + notifikasi media
-- Mini player mengambang dan layar Now Playing dengan artwork glow
+- Mini player mengambang dan layar Now Playing baru dengan artwork besar, kontrol mengambang, dan kartu lirik langsung
 - Queue, shuffle, repeat, seek bar kustom
-- Radio otomatis: lagu serupa ditambahkan sendiri saat antrean hampir habis
+- Radio otomatis: lagu serupa ditambahkan sendiri saat antrean hampir habis, dengan chip ringkas di pemutar
 - Rekomendasi “Untukmu” berdasarkan artis yang paling sering kamu putar
 - Favorit, playlist, dan riwayat permanen — tersimpan setelah aplikasi ditutup
 - Tambah lagu ke playlist langsung dari pemutar, lengkap dengan ubah nama dan hapus
 - Pencarian di koleksi dengan urutan Terbaru, Judul, Artis, atau Ukuran
 - Pembaruan bawaan: cek versi, unduh APK, verifikasi tanda tangan, lalu pasang
-- Lirik tersinkron dari LRCLIB: baris aktif disorot, ketuk untuk melompat, tersimpan di cache
+- Lirik tersinkron dari LRCLIB dengan tampilan imersif: backdrop artwork blur, baris aktif membesar di tengah, auto-scroll, skeleton loading, kontrol putar, dan ketuk baris untuk melompat
 - Unduh lagu untuk offline: 3 unduhan paralel, resume, retry, kualitas pilihan, dan progres kecepatan
 - Unduhan cerdas: simpan favorit/riwayat otomatis di Wi-Fi dengan batas penyimpanan
 - Equalizer 5 band dengan preset Bass, Vokal, Treble, dan Ramaikan
@@ -103,6 +103,7 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - Profil lokal dan sinkronisasi: cadangkan ke berkas atau WebDAV (Nextcloud, Synology)
 - Hero "Lanjutkan", kartu genre, dan riwayat sesi di Home
 - Tema Sistem / Terang / Gelap dengan pemilih visual
+- Kustom tampilan di Pengaturan: pilihan font (Jakarta/Sans/Serif/Mono), ukuran teks, dan lima warna aksen
 - UI premium: Plus Jakarta Sans, aurora gradient, animasi tekan halus
 
 ## Roadmap
@@ -113,8 +114,8 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - v0.6: unduh / offline ✅
 - v0.7: unduhan cerdas, equalizer, sleep timer, crossfade, profil & sinkronisasi ✅
 - v0.8: saran pencarian, halaman artis, playlist publik, pencarian koleksi ✅
-- v0.9: widget, Android Auto, peningkatan offline dan lirik
-- v1.0: polish
+- v0.9: kustom tampilan, Now Playing baru, lirik imersif ✅
+- v1.0: widget, Android Auto, polish akhir
 
 ## Teknologi
 

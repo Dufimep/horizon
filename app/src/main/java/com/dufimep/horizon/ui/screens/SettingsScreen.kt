@@ -28,11 +28,14 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -67,6 +70,9 @@ import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.SyncRepository
 import com.dufimep.horizon.playback.EqualizerController
 import com.dufimep.horizon.playback.PlaybackManager
+import com.dufimep.horizon.settings.AppAccent
+import com.dufimep.horizon.settings.AppFont
+import com.dufimep.horizon.settings.AppTextSize
 import com.dufimep.horizon.settings.SettingsRepository
 import com.dufimep.horizon.settings.ThemeMode
 import com.dufimep.horizon.ui.components.AuroraBackground
@@ -90,6 +96,9 @@ fun SettingsScreen(
     equalizerController: EqualizerController,
 ) {
     val themeMode by settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+    val appFont by settingsRepository.appFont.collectAsState(initial = AppFont.JAKARTA)
+    val appTextSize by settingsRepository.appTextSize.collectAsState(initial = AppTextSize.NORMAL)
+    val appAccent by settingsRepository.appAccent.collectAsState(initial = AppAccent.VIOLET)
     val autoRadio by settingsRepository.autoRadio.collectAsState(initial = true)
     val autoUpdate by settingsRepository.autoUpdateCheck.collectAsState(initial = true)
     val updateState by updateRepository.state.collectAsStateWithLifecycle()
@@ -154,6 +163,23 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+
+            item {
+                Spacer(Modifier.height(26.dp))
+                SectionHeader(
+                    title = "Kustom tampilan",
+                    subtitle = "Huruf, ukuran teks, dan warna aksen",
+                )
+                Spacer(Modifier.height(12.dp))
+                AppearanceSection(
+                    appFont = appFont,
+                    appTextSize = appTextSize,
+                    appAccent = appAccent,
+                    onFontChange = { scope.launch { settingsRepository.setAppFont(it) } },
+                    onTextSizeChange = { scope.launch { settingsRepository.setAppTextSize(it) } },
+                    onAccentChange = { scope.launch { settingsRepository.setAppAccent(it) } },
+                )
             }
 
             item {
@@ -696,5 +722,202 @@ private fun SettingsRow(
                 modifier = Modifier.size(18.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun AppearanceSection(
+    appFont: AppFont,
+    appTextSize: AppTextSize,
+    appAccent: AppAccent,
+    onFontChange: (AppFont) -> Unit,
+    onTextSizeChange: (AppTextSize) -> Unit,
+    onAccentChange: (AppAccent) -> Unit,
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                RoundedCornerShape(24.dp),
+            ),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+        ) {
+            AppearanceLabel(icon = Icons.Rounded.TextFields, text = "Font")
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppFont.entries.forEach { font ->
+                    AppearanceChip(
+                        label = font.label,
+                        selected = appFont == font,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onFontChange(font) },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            AppearanceLabel(icon = Icons.Rounded.FormatSize, text = "Ukuran teks")
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppTextSize.entries.forEach { size ->
+                    AppearanceChip(
+                        label = size.label,
+                        selected = appTextSize == size,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onTextSizeChange(size) },
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            AppearanceLabel(icon = Icons.Rounded.Palette, text = "Warna aksen")
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                AppAccent.entries.forEach { accent ->
+                    AccentSwatch(
+                        accent = accent,
+                        selected = appAccent == accent,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onAccentChange(accent) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppearanceLabel(
+    icon: ImageVector,
+    text: String,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(15.dp),
+        )
+        Spacer(Modifier.width(7.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AppearanceChip(
+    label: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+            )
+            .border(
+                width = if (selected) 1.4.dp else 1.dp,
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+                },
+                shape = shape,
+            )
+            .pressScale(onClick = onClick)
+            .padding(vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun AccentSwatch(
+    accent: AppAccent,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .pressScale(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .border(
+                    width = if (selected) 2.dp else 1.dp,
+                    color = if (selected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                    },
+                    shape = CircleShape,
+                )
+                .padding(4.dp)
+                .clip(CircleShape)
+                .background(Color(accent.lightPrimary)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = accent.label,
+            style = MaterialTheme.typography.labelSmall,
+            letterSpacing = 0.sp,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

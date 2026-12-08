@@ -3,6 +3,8 @@ package com.dufimep.horizon.ui.screens
 import android.app.Activity
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,6 +12,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -73,6 +76,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -295,42 +299,27 @@ fun PlayerScreen(
                 sleepActive = state.sleepTimerRemainingMs != null,
             )
 
-            Spacer(Modifier.weight(1f))
-
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = track.title,
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = PlayerInk,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = track.artist,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = PlayerMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-
-                Spacer(Modifier.width(12.dp))
-
-                Column(horizontalAlignment = Alignment.End) {
+            NowPlayingArtwork(
+                track = track,
+                isPlaying = state.isPlaying,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     GlassCircleButton(
                         icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         description = if (isFavorite) "Hapus dari favorit" else "Tambah ke favorit",
                         onClick = { libraryRepository.toggleFavorite(track) },
                     )
-                    Spacer(Modifier.height(8.dp))
                     GlassCircleButton(
                         icon = Icons.Rounded.PlaylistAdd,
                         description = "Tambahkan ke playlist",
                         onClick = { showPlaylistPicker = true },
                     )
-                    Spacer(Modifier.height(8.dp))
                     GlassDownloadButton(
                         downloaded = downloadEntry != null,
                         progress = trackDownloadProgress,
@@ -342,10 +331,31 @@ fun PlayerScreen(
                 }
             }
 
+            Spacer(Modifier.height(16.dp))
+
+            Column {
+                Text(
+                    text = track.title,
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = PlayerInk,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = track.artist,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = PlayerMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
             Spacer(Modifier.height(14.dp))
 
             LyricsPreview(
                 state = lyricsState,
+                positionMs = state.positionMs,
                 onClick = { showLyrics = true },
             )
 
@@ -379,13 +389,33 @@ fun PlayerScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            RadioStatus(
-                enabled = state.autoplayEnabled,
-                loading = state.radioLoading,
-                onToggle = { onAutoplay(!state.autoplayEnabled) },
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioChip(
+                    enabled = state.autoplayEnabled,
+                    loading = state.radioLoading,
+                    onToggle = { onAutoplay(!state.autoplayEnabled) },
+                )
+                Spacer(Modifier.weight(1f))
+                state.sleepTimerRemainingMs?.let { remaining ->
+                    Text(
+                        text = "Timer ${formatDuration(remaining)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PlayerInk.copy(alpha = 0.55f),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
+                Text(
+                    text = "HORIZON",
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 2.sp,
+                    color = PlayerInk.copy(alpha = 0.35f),
+                )
+            }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -418,21 +448,9 @@ fun PlayerScreen(
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = PlayerMuted.copy(alpha = 0.7f),
-                )
-                Spacer(Modifier.weight(1f))
-                state.sleepTimerRemainingMs?.let { remaining ->
-                    Text(
-                        text = "Timer ${formatDuration(remaining)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = PlayerInk.copy(alpha = 0.55f),
-                    )
-                    Spacer(Modifier.width(10.dp))
-                }
-                Text(
-                    text = "HORIZON",
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 2.sp,
-                    color = PlayerInk.copy(alpha = 0.35f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -771,8 +789,17 @@ fun PlayerScreen(
                     track = track,
                     state = lyricsState,
                     positionMs = state.positionMs,
+                    durationMs = state.durationMs,
+                    isPlaying = state.isPlaying,
+                    isBuffering = state.isBuffering,
+                    hasPrevious = state.hasPrevious,
+                    hasNext = state.hasNext,
                     onSeek = onSeek,
+                    onToggle = onToggle,
+                    onNext = onNext,
+                    onPrevious = onPrevious,
                     onRetry = { lyricsAttempt++ },
+                    onClose = { showLyrics = false },
                 )
             }
         }
@@ -837,39 +864,178 @@ private fun PlayerTopBar(
 }
 
 @Composable
+private fun NowPlayingArtwork(
+    track: Track,
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+    actions: @Composable () -> Unit = {},
+) {
+    BoxWithConstraints(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        val side = maxWidth.coerceAtMost(maxHeight).coerceAtMost(340.dp)
+        val shape = RoundedCornerShape(30.dp)
+        Box(
+            modifier = Modifier
+                .size(side)
+                .shadow(
+                    elevation = 28.dp,
+                    shape = shape,
+                    ambientColor = Color.Black,
+                    spotColor = Color.Black,
+                )
+                .clip(shape)
+                .background(Brush.linearGradient(HorizonGradients.forId(track.id)))
+                .border(1.dp, Color.White.copy(alpha = 0.16f), shape),
+        ) {
+            Artwork(
+                url = track.thumbnailUrl,
+                modifier = Modifier.fillMaxSize(),
+                cornerRadius = 30.dp,
+                iconSize = 60.dp,
+                seedKey = track.id,
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.58f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = 0.5f),
+                        ),
+                    ),
+            )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp),
+            ) {
+                actions()
+            }
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                EqualizerBars(
+                    playing = isPlaying,
+                    color = Color.White.copy(alpha = 0.88f),
+                    modifier = Modifier.size(width = 16.dp, height = 13.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "Audio 128 kbps",
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 0.4.sp,
+                    color = Color.White.copy(alpha = 0.82f),
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = "HORIZON",
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.8.sp,
+                    color = Color.White.copy(alpha = 0.5f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun LyricsPreview(
     state: LyricsUiState,
+    positionMs: Long,
     onClick: () -> Unit,
 ) {
-    val label = when (state) {
-        is LyricsUiState.Loading -> "Lirik · memuat…"
-        is LyricsUiState.Ready -> if (state.lyrics.synced) {
-            "Lirik tersinkron"
-        } else {
-            "Lirik"
+    val eyebrow: String
+    val line: String
+    when (state) {
+        is LyricsUiState.Loading -> {
+            eyebrow = "LIRIK"
+            line = "Mencari lirik…"
         }
-        is LyricsUiState.Unavailable -> "Lirik belum tersedia"
+        is LyricsUiState.Unavailable -> {
+            eyebrow = "LIRIK"
+            line = "Lirik belum tersedia untuk lagu ini"
+        }
+        is LyricsUiState.Ready -> {
+            eyebrow = if (state.lyrics.synced) "LIRIK TERSINKRON" else "LIRIK"
+            line = if (state.lyrics.synced) {
+                val active = state.lyrics.lines
+                    .indexOfLast { it.startMs <= positionMs }
+                state.lyrics.lines
+                    .getOrNull(if (active >= 0) active else 0)
+                    ?.text
+                    .orEmpty()
+            } else {
+                state.lyrics.lines.firstOrNull()?.text.orEmpty()
+            }
+        }
     }
+
+    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(shape)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.09f),
+                        Color.White.copy(alpha = 0.035f),
+                    ),
+                ),
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
             .pressScale(onClick = onClick)
-            .padding(vertical = 4.dp),
+            .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = PlayerInk.copy(alpha = 0.7f),
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Lyrics,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(17.dp),
+            )
+        }
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = eyebrow,
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 1.4.sp,
+                color = PlayerInk.copy(alpha = 0.5f),
+            )
+            Spacer(Modifier.height(2.dp))
+            Crossfade(
+                targetState = line.ifBlank { "Lirik belum tersedia" },
+                animationSpec = tween(durationMillis = 420),
+                label = "lyricPreview",
+            ) { preview ->
+                Text(
+                    text = preview,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = PlayerInk.copy(alpha = 0.92f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.width(8.dp))
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            tint = PlayerInk.copy(alpha = 0.55f),
+            tint = PlayerInk.copy(alpha = 0.5f),
             modifier = Modifier.size(18.dp),
         )
     }
@@ -1041,51 +1207,74 @@ private fun MinimalControls(
 }
 
 @Composable
-private fun RadioStatus(
+private fun RadioChip(
     enabled: Boolean,
     loading: Boolean,
     onToggle: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val activeColor = Color(0xFF34D399)
+    val shape = RoundedCornerShape(50)
     Row(
         modifier = Modifier
-            .fillMaxWidth()
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.055f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+            .background(
+                if (enabled) {
+                    activeColor.copy(alpha = 0.12f)
+                } else {
+                    Color.White.copy(alpha = 0.06f)
+                },
+            )
+            .border(
+                width = 1.dp,
+                color = if (enabled) {
+                    activeColor.copy(alpha = 0.32f)
+                } else {
+                    Color.White.copy(alpha = 0.09f)
+                },
+                shape = shape,
+            )
             .pressScale(onClick = onToggle)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = 11.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .clip(CircleShape)
-                .background(
-                    if (enabled) Color(0xFF34D399) else PlayerMuted.copy(alpha = 0.5f),
-                ),
+        if (loading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(12.dp),
+                strokeWidth = 1.6.dp,
+                color = activeColor,
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (enabled) activeColor else PlayerMuted.copy(alpha = 0.45f),
+                    ),
+            )
+        }
+        Spacer(Modifier.width(7.dp))
+        Icon(
+            imageVector = Icons.Rounded.Radio,
+            contentDescription = null,
+            tint = if (enabled) activeColor else PlayerMuted.copy(alpha = 0.75f),
+            modifier = Modifier.size(15.dp),
         )
-        Spacer(Modifier.width(9.dp))
+        Spacer(Modifier.width(6.dp))
         Text(
-            text = "Radio otomatis",
-            style = MaterialTheme.typography.labelLarge,
-            color = PlayerInk.copy(alpha = 0.9f),
+            text = if (loading) "Radio…" else "Radio",
+            style = MaterialTheme.typography.labelMedium,
+            color = if (enabled) Color(0xFF9CF1C8) else PlayerInk.copy(alpha = 0.75f),
         )
-        Spacer(Modifier.weight(1f))
-        Text(
-            text = when {
-                loading -> "MENCARI…"
-                enabled -> "AKTIF"
-                else -> "MATI"
-            },
-            style = MaterialTheme.typography.labelSmall,
-            letterSpacing = 1.2.sp,
-            color = if (enabled) {
-                Color(0xFF9CF1C8)
-            } else {
-                PlayerMuted.copy(alpha = 0.7f)
-            },
-        )
+        if (enabled && !loading) {
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "AKTIF",
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 0.8.sp,
+                color = activeColor,
+            )
+        }
     }
 }
 

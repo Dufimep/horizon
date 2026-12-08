@@ -86,28 +86,27 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.8**
-          - Saran pencarian langsung saat mengetik, seperti YouTube Music
-          - Hasil pencarian terpisah untuk lagu, artis, dan playlist
-          - Halaman artis dengan lagu populer dan tombol putar semua
-          - Halaman playlist publik siapa pun, lengkap dengan simpan ke koleksi
-          - Pencarian dan urutan di koleksi: Terbaru, Judul, Artis, atau Ukuran
-          - Unduhan lebih cepat: 3 lagu paralel, resume setelah jaringan putus, retry otomatis
-          - Pilih kualitas unduhan: Hemat, Seimbang, atau Terbaik
-          - Unduhan cerdas: favorit/riwayat tersimpan otomatis di Wi-Fi dengan batas penyimpanan
-          - Progres unduhan dengan kecepatan, perkiraan sisa waktu, jeda, dan coba lagi
-          - Equalizer 5 band: Normal, Bass, Vokal, Treble, Ramaikan, dan kustom
-          - Sleep timer dengan fade-out dan hitungan mundur di pemutar
-          - Crossfade 3/6/12 detik di awal dan akhir lagu
-          - Profil lokal, cadangan JSON, dan sinkronisasi WebDAV
+          **Fitur v0.9**
+          - Kustom tampilan di Pengaturan: font Jakarta/Sans/Serif/Mono
+          - Ukuran teks Kecil, Normal, Besar, atau Ekstra
+          - Lima warna aksen: Violet, Laut, Senja, Mint, dan Mawar
+          - Layar Now Playing baru: artwork besar dengan tombol favorit, playlist, dan unduh mengambang
+          - Radio otomatis kini berupa chip ringkas, bukan kartu besar di bawah kontrol
+          - Kartu pratinjau lirik langsung dengan baris aktif dan transisi halus
+          - Lirik imersif: backdrop artwork blur, baris aktif besar di tengah, auto-scroll
+          - Skeleton loading lirik, empty state baru, seek bar, dan kontrol putar di lembar lirik
+          - Ketuk baris lirik untuk melompat ke bagian itu
           - Lirik tersinkron dari LRCLIB dengan cache
+          - Tema Sistem / Terang / Gelap dengan pemilih visual
+          - Saran pencarian, halaman artis, playlist publik, pencarian koleksi
+          - Unduhan offline dengan 3 lagu paralel, resume, retry, dan kualitas pilihan
+          - Unduhan cerdas, equalizer 5 band, sleep timer, dan crossfade
+          - Profil lokal, cadangan JSON, dan sinkronisasi WebDAV
           - Pembaruan bawaan: cek versi, unduh, verifikasi, lalu pasang dari Pengaturan
           - Favorit, playlist, dan riwayat permanen
           - Radio pintar dan rekomendasi "Untukmu"
           - Cari lagu, streaming audio, background playback
-          - Mini player dan layar Now Playing imersif
-          - Queue, shuffle, repeat, seek bar dengan sisa waktu
-          - Tema Sistem / Terang / Gelap
+          - Mini player, queue, shuffle, repeat, dan seek bar dengan sisa waktu
 
           **Catatan:** ini klien tidak resmi YouTube Music, tidak berafiliasi dengan Google.
           Gunakan dengan bijak dan dukung artis lewat kanal resmi.

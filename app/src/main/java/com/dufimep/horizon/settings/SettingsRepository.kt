@@ -14,7 +14,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
-
 enum class ThemeMode {
     SYSTEM,
     LIGHT,
@@ -42,11 +41,35 @@ class SettingsRepository(
     private val downloadLimitMbKey = longPreferencesKey("download_limit_mb")
     private val downloadQualityKey = stringPreferencesKey("download_quality")
     private val crossfadeSecondsKey = intPreferencesKey("crossfade_seconds")
+    private val appFontKey = stringPreferencesKey("app_font")
+    private val appTextSizeKey = stringPreferencesKey("app_text_size")
+    private val appAccentKey = stringPreferencesKey("app_accent")
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { preferences ->
             ThemeMode.entries.firstOrNull { it.name == preferences[themeKey] } ?: ThemeMode.SYSTEM
+        }
+
+    val appFont: Flow<AppFont> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            AppFont.entries.firstOrNull { it.name == preferences[appFontKey] }
+                ?: AppFont.JAKARTA
+        }
+
+    val appTextSize: Flow<AppTextSize> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            AppTextSize.entries.firstOrNull { it.name == preferences[appTextSizeKey] }
+                ?: AppTextSize.NORMAL
+        }
+
+    val appAccent: Flow<AppAccent> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            AppAccent.entries.firstOrNull { it.name == preferences[appAccentKey] }
+                ?: AppAccent.VIOLET
         }
 
     val autoRadio: Flow<Boolean> = context.dataStore.data
@@ -96,6 +119,24 @@ class SettingsRepository(
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { preferences ->
             preferences[themeKey] = mode.name
+        }
+    }
+
+    suspend fun setAppFont(font: AppFont) {
+        context.dataStore.edit { preferences ->
+            preferences[appFontKey] = font.name
+        }
+    }
+
+    suspend fun setAppTextSize(size: AppTextSize) {
+        context.dataStore.edit { preferences ->
+            preferences[appTextSizeKey] = size.name
+        }
+    }
+
+    suspend fun setAppAccent(accent: AppAccent) {
+        context.dataStore.edit { preferences ->
+            preferences[appAccentKey] = accent.name
         }
     }
 
