@@ -12,7 +12,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,21 +73,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -96,9 +91,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import com.dufimep.horizon.data.DownloadProgress
 import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Track
@@ -108,6 +100,7 @@ import com.dufimep.horizon.playback.PlayerUiState
 import com.dufimep.horizon.playback.QueueEntry
 import com.dufimep.horizon.ui.components.Artwork
 import com.dufimep.horizon.ui.components.EqualizerBars
+import com.dufimep.horizon.ui.components.HighResImage
 import com.dufimep.horizon.ui.components.LyricsSheet
 import com.dufimep.horizon.ui.components.LyricsUiState
 import com.dufimep.horizon.ui.components.PlaylistNameDialog
@@ -219,7 +212,7 @@ fun PlayerScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0A0A0F)),
+            .background(Color(0xFF07070B)),
     ) {
         if (track != null) {
             Box(
@@ -227,35 +220,36 @@ fun PlayerScreen(
                     .fillMaxSize()
                     .background(Brush.linearGradient(HorizonGradients.forId(track.id))),
             )
-
-            if (!track.thumbnailUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(track.thumbnailUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blur(34.dp)
-                        .graphicsLayer {
-                            scaleX = 1.22f
-                            scaleY = 1.22f
-                        },
-                )
-            }
+            HighResImage(
+                url = track.thumbnailUrl,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                preferHighRes = true,
+            )
 
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.32f),
-                            0.30f to Color.Black.copy(alpha = 0.10f),
-                            0.52f to Color.Black.copy(alpha = 0.45f),
-                            0.78f to Color.Black.copy(alpha = 0.82f),
+                            0f to Color.Black.copy(alpha = 0.58f),
+                            0.22f to Color.Black.copy(alpha = 0.12f),
+                            0.44f to Color.Black.copy(alpha = 0.08f),
+                            0.62f to Color.Black.copy(alpha = 0.42f),
+                            0.80f to Color.Black.copy(alpha = 0.82f),
                             1f to Color(0xFF08080D),
+                        ),
+                    ),
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            0f to Color.Transparent,
+                            0.55f to Color.Transparent,
+                            1f to Color(0xFF07070B).copy(alpha = 0.35f),
                         ),
                     ),
             )
@@ -289,69 +283,14 @@ fun PlayerScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 22.dp),
         ) {
             PlayerTopBar(
                 onBack = onBack,
-                onShare = { shareTrack(track) },
                 onQueue = { showQueue = true },
-                onSleep = { showSleep = true },
-                sleepActive = state.sleepTimerRemainingMs != null,
             )
 
-            NowPlayingArtwork(
-                track = track,
-                isPlaying = state.isPlaying,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    GlassCircleButton(
-                        icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        description = if (isFavorite) "Hapus dari favorit" else "Tambah ke favorit",
-                        onClick = { libraryRepository.toggleFavorite(track) },
-                    )
-                    GlassCircleButton(
-                        icon = Icons.Rounded.PlaylistAdd,
-                        description = "Tambahkan ke playlist",
-                        onClick = { showPlaylistPicker = true },
-                    )
-                    GlassDownloadButton(
-                        downloaded = downloadEntry != null,
-                        progress = trackDownloadProgress,
-                        queued = isQueued,
-                        onDownload = { downloadRepository.enqueue(track) },
-                        onCancel = { downloadRepository.cancel(track.id) },
-                        onRemove = { showRemoveDownload = true },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Column {
-                Text(
-                    text = track.title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = PlayerInk,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = track.artist,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = PlayerMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.weight(1f))
 
             LyricsPreview(
                 state = lyricsState,
@@ -359,59 +298,37 @@ fun PlayerScreen(
                 onClick = { showLyrics = true },
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(10.dp))
 
-            if (state.error != null) {
-                Text(
-                    text = "Gagal memuat audio. Coba putar ulang.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFFFB4AB),
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-            }
-
-            ImmersiveSeekBar(
-                positionMs = state.positionMs,
-                durationMs = state.durationMs,
-                onSeek = onSeek,
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            MinimalControls(
-                state = state,
-                onToggle = onToggle,
-                onNext = onNext,
-                onPrevious = onPrevious,
-                onShuffle = onShuffle,
-                onRepeat = onRepeat,
-            )
-
-            Spacer(Modifier.height(14.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioChip(
-                    enabled = state.autoplayEnabled,
-                    loading = state.radioLoading,
-                    onToggle = { onAutoplay(!state.autoplayEnabled) },
-                )
-                Spacer(Modifier.weight(1f))
-                state.sleepTimerRemainingMs?.let { remaining ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
                     Text(
-                        text = "Timer ${formatDuration(remaining)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = PlayerInk.copy(alpha = 0.55f),
+                        text = track.title,
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = PlayerInk,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        text = track.artist,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = PlayerMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
-                Text(
-                    text = "HORIZON",
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 2.sp,
-                    color = PlayerInk.copy(alpha = 0.35f),
+                Spacer(Modifier.width(8.dp))
+                PlayerIconButton(
+                    icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    description = if (isFavorite) "Hapus dari favorit" else "Tambah ke favorit",
+                    active = isFavorite,
+                    onClick = { libraryRepository.toggleFavorite(track) },
+                )
+                PlayerIconButton(
+                    icon = Icons.Rounded.PlaylistAdd,
+                    description = "Tambahkan ke playlist",
+                    onClick = { showPlaylistPicker = true },
                 )
             }
 
@@ -423,38 +340,129 @@ fun PlayerScreen(
             ) {
                 EqualizerBars(
                     playing = state.isPlaying,
-                    color = PlayerInk.copy(alpha = 0.75f),
-                    modifier = Modifier.size(width = 18.dp, height = 14.dp),
+                    color = PlayerInk.copy(alpha = 0.8f),
+                    modifier = Modifier.size(width = 16.dp, height = 13.dp),
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = when {
-                        trackDownloadProgress != null -> {
-                            val fraction = trackDownloadProgress.fraction
-                            val speed = formatSpeed(trackDownloadProgress.bytesPerSecond)
+                    text = buildString {
+                        append(
                             when {
-                                fraction != null && speed.isNotEmpty() ->
-                                    "Mengunduh ${(fraction * 100f).toInt()}% · $speed"
-                                fraction != null -> "Mengunduh · ${(fraction * 100f).toInt()}%"
-                                speed.isNotEmpty() -> "Mengunduh · $speed"
-                                else -> "Mengunduh…"
-                            }
+                                trackDownloadProgress != null -> {
+                                    val fraction = trackDownloadProgress.fraction
+                                    val speed = formatSpeed(trackDownloadProgress.bytesPerSecond)
+                                    when {
+                                        fraction != null && speed.isNotEmpty() ->
+                                            "Mengunduh ${(fraction * 100f).toInt()}% · $speed"
+                                        fraction != null ->
+                                            "Mengunduh · ${(fraction * 100f).toInt()}%"
+                                        speed.isNotEmpty() -> "Mengunduh · $speed"
+                                        else -> "Mengunduh…"
+                                    }
+                                }
+                                downloadEntry != null ->
+                                    "Tersimpan offline · ${formatBytes(downloadEntry.sizeBytes)}"
+                                isQueued -> "Menunggu unduhan"
+                                else -> "Streaming audio · 128 kbps"
+                            },
+                        )
+                        state.sleepTimerRemainingMs?.let {
+                            append(" · Timer ${formatDuration(it)}")
                         }
-                        downloadEntry != null -> {
-                            "Tersimpan offline · ${formatBytes(downloadEntry.sizeBytes)}"
-                        }
-                        isQueued -> "Menunggu unduhan"
-                        else -> "Streaming audio · 128 kbps"
                     },
                     style = MaterialTheme.typography.labelSmall,
-                    color = PlayerMuted.copy(alpha = 0.7f),
+                    color = PlayerMuted.copy(alpha = 0.72f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                Spacer(Modifier.width(10.dp))
+                RadioChip(
+                    enabled = state.autoplayEnabled,
+                    loading = state.radioLoading,
+                    onToggle = { onAutoplay(!state.autoplayEnabled) },
+                )
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
+
+            if (state.error != null) {
+                Text(
+                    text = "Gagal memuat audio. Coba putar ulang.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFFFB4AB),
+                    modifier = Modifier.padding(bottom = 4.dp),
+                )
+            }
+
+            ImmersiveSeekBar(
+                positionMs = state.positionMs,
+                durationMs = state.durationMs,
+                onSeek = onSeek,
+            )
+
+            Spacer(Modifier.height(14.dp))
+
+            MinimalControls(
+                state = state,
+                onToggle = onToggle,
+                onNext = onNext,
+                onPrevious = onPrevious,
+                onShuffle = onShuffle,
+                onRepeat = onRepeat,
+            )
+
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PlayerIconButton(
+                    icon = Icons.Rounded.Lyrics,
+                    description = "Lirik",
+                    active = lyricsState is LyricsUiState.Ready,
+                    onClick = { showLyrics = true },
+                )
+                PlayerIconButton(
+                    icon = Icons.Rounded.Schedule,
+                    description = "Timer tidur",
+                    active = state.sleepTimerRemainingMs != null,
+                    onClick = { showSleep = true },
+                )
+                PlayerIconButton(
+                    icon = Icons.Rounded.Share,
+                    description = "Bagikan",
+                    onClick = { shareTrack(track) },
+                )
+                PlayerIconButton(
+                    icon = when {
+                        downloadEntry != null -> Icons.Rounded.DownloadDone
+                        isQueued -> Icons.Rounded.Schedule
+                        else -> Icons.Rounded.Download
+                    },
+                    description = when {
+                        trackDownloadProgress != null -> "Batalkan unduhan"
+                        downloadEntry != null -> "Hapus unduhan"
+                        else -> "Unduh untuk offline"
+                    },
+                    active = downloadEntry != null,
+                    activeColor = Color(0xFF7BE0B0),
+                    progress = trackDownloadProgress?.fraction,
+                    indeterminate = trackDownloadProgress != null &&
+                        trackDownloadProgress.fraction == null,
+                    onClick = {
+                        when {
+                            trackDownloadProgress != null -> downloadRepository.cancel(track.id)
+                            downloadEntry != null -> showRemoveDownload = true
+                            else -> downloadRepository.enqueue(track)
+                        }
+                    },
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
         }
     }
 
@@ -809,10 +817,7 @@ fun PlayerScreen(
 @Composable
 private fun PlayerTopBar(
     onBack: () -> Unit,
-    onShare: () -> Unit,
     onQueue: () -> Unit,
-    onSleep: () -> Unit,
-    sleepActive: Boolean,
 ) {
     Row(
         modifier = Modifier
@@ -834,7 +839,7 @@ private fun PlayerTopBar(
                 text = "SEDANG DIPUTAR",
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 1.8.sp,
-                color = PlayerMuted.copy(alpha = 0.8f),
+                color = PlayerMuted.copy(alpha = 0.85f),
             )
             Text(
                 text = "Horizon",
@@ -844,103 +849,10 @@ private fun PlayerTopBar(
         }
 
         GlassCircleButton(
-            icon = Icons.Rounded.Schedule,
-            description = if (sleepActive) "Timer tidur aktif" else "Timer tidur",
-            onClick = onSleep,
-        )
-        Spacer(Modifier.width(8.dp))
-        GlassCircleButton(
-            icon = Icons.Rounded.Share,
-            description = "Bagikan",
-            onClick = onShare,
-        )
-        Spacer(Modifier.width(8.dp))
-        GlassCircleButton(
             icon = Icons.Rounded.QueueMusic,
             description = "Antrean",
             onClick = onQueue,
         )
-    }
-}
-
-@Composable
-private fun NowPlayingArtwork(
-    track: Track,
-    isPlaying: Boolean,
-    modifier: Modifier = Modifier,
-    actions: @Composable () -> Unit = {},
-) {
-    BoxWithConstraints(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
-    ) {
-        val side = maxWidth.coerceAtMost(maxHeight).coerceAtMost(340.dp)
-        val shape = RoundedCornerShape(30.dp)
-        Box(
-            modifier = Modifier
-                .size(side)
-                .shadow(
-                    elevation = 28.dp,
-                    shape = shape,
-                    ambientColor = Color.Black,
-                    spotColor = Color.Black,
-                )
-                .clip(shape)
-                .background(Brush.linearGradient(HorizonGradients.forId(track.id)))
-                .border(1.dp, Color.White.copy(alpha = 0.16f), shape),
-        ) {
-            Artwork(
-                url = track.thumbnailUrl,
-                modifier = Modifier.fillMaxSize(),
-                cornerRadius = 30.dp,
-                iconSize = 60.dp,
-                seedKey = track.id,
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.58f to Color.Transparent,
-                            1f to Color.Black.copy(alpha = 0.5f),
-                        ),
-                    ),
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp),
-            ) {
-                actions()
-            }
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                EqualizerBars(
-                    playing = isPlaying,
-                    color = Color.White.copy(alpha = 0.88f),
-                    modifier = Modifier.size(width = 16.dp, height = 13.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "Audio 128 kbps",
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 0.4.sp,
-                    color = Color.White.copy(alpha = 0.82f),
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = "HORIZON",
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 1.8.sp,
-                    color = Color.White.copy(alpha = 0.5f),
-                )
-            }
-        }
     }
 }
 
@@ -950,19 +862,19 @@ private fun LyricsPreview(
     positionMs: Long,
     onClick: () -> Unit,
 ) {
-    val eyebrow: String
+    val label: String
     val line: String
     when (state) {
         is LyricsUiState.Loading -> {
-            eyebrow = "LIRIK"
+            label = "LIRIK"
             line = "Mencari lirik…"
         }
         is LyricsUiState.Unavailable -> {
-            eyebrow = "LIRIK"
+            label = "LIRIK"
             line = "Lirik belum tersedia untuk lagu ini"
         }
         is LyricsUiState.Ready -> {
-            eyebrow = if (state.lyrics.synced) "LIRIK TERSINKRON" else "LIRIK"
+            label = if (state.lyrics.synced) "LIRIK TERSINKRON" else "LIRIK"
             line = if (state.lyrics.synced) {
                 val active = state.lyrics.lines
                     .indexOfLast { it.startMs <= positionMs }
@@ -976,47 +888,29 @@ private fun LyricsPreview(
         }
     }
 
-    val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(
-                Brush.horizontalGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.09f),
-                        Color.White.copy(alpha = 0.035f),
-                    ),
-                ),
-            )
-            .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
+            .clip(RoundedCornerShape(12.dp))
             .pressScale(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Lyrics,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(17.dp),
-            )
-        }
-        Spacer(Modifier.width(11.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = eyebrow,
-                style = MaterialTheme.typography.labelSmall,
-                letterSpacing = 1.4.sp,
-                color = PlayerInk.copy(alpha = 0.5f),
-            )
-            Spacer(Modifier.height(2.dp))
+        Icon(
+            imageVector = Icons.Rounded.Lyrics,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
+            modifier = Modifier.size(15.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            letterSpacing = 1.2.sp,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.82f),
+        )
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.weight(1f)) {
             Crossfade(
                 targetState = line.ifBlank { "Lirik belum tersedia" },
                 animationSpec = tween(durationMillis = 420),
@@ -1024,19 +918,19 @@ private fun LyricsPreview(
             ) { preview ->
                 Text(
                     text = preview,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = PlayerInk.copy(alpha = 0.92f),
-                    maxLines = 2,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = PlayerInk.copy(alpha = 0.82f),
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            tint = PlayerInk.copy(alpha = 0.5f),
-            modifier = Modifier.size(18.dp),
+            tint = PlayerInk.copy(alpha = 0.45f),
+            modifier = Modifier.size(16.dp),
         )
     }
 }
@@ -1056,22 +950,6 @@ private fun ImmersiveSeekBar(
     fun timeLabel(ms: Long): String = if (ms <= 0L) "0:00" else formatDuration(ms)
 
     Column {
-        Row(Modifier.fillMaxWidth()) {
-            Text(
-                text = timeLabel(current.toLong()),
-                style = MaterialTheme.typography.labelSmall,
-                color = PlayerMuted.copy(alpha = 0.7f),
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = "-${timeLabel(remaining)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = PlayerMuted.copy(alpha = 0.7f),
-            )
-        }
-
-        Spacer(Modifier.height(6.dp))
-
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1106,14 +984,12 @@ private fun ImmersiveSeekBar(
             ) {
                 val cy = size.height / 2f
                 val stroke = 3.dp.toPx()
-                val startX = 0f
-                val endX = size.width
                 val thumbX = size.width * fraction
 
                 drawLine(
                     color = Color.White.copy(alpha = 0.22f),
-                    start = Offset(startX, cy),
-                    end = Offset(endX, cy),
+                    start = Offset(0f, cy),
+                    end = Offset(size.width, cy),
                     strokeWidth = stroke,
                     cap = StrokeCap.Round,
                 )
@@ -1121,7 +997,7 @@ private fun ImmersiveSeekBar(
                 if (thumbX > 1f) {
                     drawLine(
                         color = Color.White.copy(alpha = 0.95f),
-                        start = Offset(startX, cy),
+                        start = Offset(0f, cy),
                         end = Offset(thumbX, cy),
                         strokeWidth = stroke,
                         cap = StrokeCap.Round,
@@ -1130,10 +1006,36 @@ private fun ImmersiveSeekBar(
 
                 drawCircle(
                     color = Color.White,
-                    radius = 5.dp.toPx(),
+                    radius = if (dragMs != null) 6.dp.toPx() else 5.dp.toPx(),
                     center = Offset(thumbX.coerceIn(0f, size.width), cy),
                 )
             }
+        }
+
+        Spacer(Modifier.height(4.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = timeLabel(current.toLong()),
+                style = MaterialTheme.typography.labelSmall,
+                color = PlayerMuted.copy(alpha = 0.72f),
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = "AAC · 128 kbps",
+                style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 0.8.sp,
+                color = PlayerInk.copy(alpha = 0.5f),
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = "-${timeLabel(remaining)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = PlayerMuted.copy(alpha = 0.72f),
+            )
         }
     }
 }
@@ -1361,66 +1263,54 @@ private fun GlassCircleButton(
 }
 
 @Composable
-private fun GlassDownloadButton(
-    downloaded: Boolean,
-    progress: DownloadProgress?,
-    queued: Boolean,
-    onDownload: () -> Unit,
-    onCancel: () -> Unit,
-    onRemove: () -> Unit,
+private fun PlayerIconButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    active: Boolean = false,
+    activeColor: Color = MaterialTheme.colorScheme.primary,
+    progress: Float? = null,
+    indeterminate: Boolean = false,
 ) {
+    val tint = when {
+        progress != null || indeterminate -> activeColor
+        active -> activeColor
+        else -> PlayerInk.copy(alpha = 0.82f)
+    }
     Box(
-        modifier = Modifier
-            .size(42.dp)
+        modifier = modifier
+            .size(44.dp)
             .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.30f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
-            .pressScale(
-                onClick = when {
-                    progress != null -> onCancel
-                    downloaded -> onRemove
-                    else -> onDownload
+            .background(
+                if (active || progress != null || indeterminate) {
+                    activeColor.copy(alpha = 0.14f)
+                } else {
+                    Color.Transparent
                 },
-            ),
+            )
+            .pressScale(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         when {
-            progress != null -> {
-                val fraction = progress.fraction
-                if (fraction != null) {
-                    CircularProgressIndicator(
-                        progress = { fraction },
-                        modifier = Modifier.size(26.dp),
-                        color = PlayerInk,
-                        trackColor = Color.White.copy(alpha = 0.16f),
-                        strokeWidth = 2.5.dp,
-                    )
-                } else {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(26.dp),
-                        color = PlayerInk,
-                        trackColor = Color.White.copy(alpha = 0.16f),
-                        strokeWidth = 2.5.dp,
-                    )
-                }
-            }
-            downloaded -> Icon(
-                imageVector = Icons.Rounded.DownloadDone,
-                contentDescription = "Hapus unduhan",
-                tint = Color(0xFF7BE0B0),
-                modifier = Modifier.size(21.dp),
+            progress != null -> CircularProgressIndicator(
+                progress = { progress.coerceIn(0f, 1f) },
+                modifier = Modifier.size(24.dp),
+                color = activeColor,
+                trackColor = Color.White.copy(alpha = 0.18f),
+                strokeWidth = 2.4.dp,
             )
-            queued -> Icon(
-                imageVector = Icons.Rounded.Schedule,
-                contentDescription = "Menunggu unduhan",
-                tint = PlayerInk.copy(alpha = 0.8f),
-                modifier = Modifier.size(21.dp),
+            indeterminate -> CircularProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                color = activeColor,
+                trackColor = Color.White.copy(alpha = 0.18f),
+                strokeWidth = 2.4.dp,
             )
             else -> Icon(
-                imageVector = Icons.Rounded.Download,
-                contentDescription = "Unduh untuk offline",
-                tint = PlayerInk,
-                modifier = Modifier.size(21.dp),
+                imageVector = icon,
+                contentDescription = description,
+                tint = tint,
+                modifier = Modifier.size(22.dp),
             )
         }
     }

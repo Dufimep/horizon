@@ -12,6 +12,10 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +30,66 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.dufimep.horizon.ui.theme.HorizonGradients
 
+/**
+ * YouTube only serves a handful of fixed thumbnail sizes. NewPipe sometimes hands back
+ * the small 480px version, which looks soft when it fills the player. These candidates
+ * start at 1280px and gracefully fall back until one loads.
+ */
+fun highResArtworkCandidates(url: String?, preferHighRes: Boolean = true): List<String> {
+    if (url.isNullOrBlank()) return emptyList()
+    val clean = url.substringBefore('?')
+    val isYouTubeThumb = clean.contains("ytimg.com") || clean.contains("img.youtube.com")
+    if (!isYouTubeThumb) return listOf(url)
+
+    val base = clean.substringBeforeLast('/')
+    val fileName = clean.substringAfterLast('/')
+    val ext = fileName.substringAfterLast('.', "jpg").ifBlank { "jpg" }
+    val originalStem = fileName.substringBeforeLast('.')
+    val sizes = if (preferHighRes) {
+        listOf("maxresdefault", "sddefault", "hq720", "hqdefault", "mqdefault")
+    } else {
+        listOf(originalStem, "hqdefault")
+    }
+    return sizes
+        .distinct()
+        .map { "$base/$it.$ext" }
+}
+
+@Composable
+fun HighResImage(
+    url: String?,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+    contentScale: ContentScale = ContentScale.Crop,
+    preferHighRes: Boolean = true,
+    crossfadeMs: Int = 260,
+    onAllFailed: (() -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val candidates = remember(url, preferHighRes) {
+        highResArtworkCandidates(url, preferHighRes)
+    }
+    var index by remember(url, preferHighRes) { mutableIntStateOf(0) }
+    val current = candidates.getOrNull(index) ?: return
+
+    AsyncImage(
+        model = ImageRequest.Builder(context)
+            .data(current)
+            .crossfade(crossfadeMs)
+            .build(),
+        contentDescription = contentDescription,
+        contentScale = contentScale,
+        modifier = modifier,
+        onError = {
+            if (index < candidates.lastIndex) {
+                index += 1
+            } else {
+                onAllFailed?.invoke()
+            }
+        },
+    )
+}
+
 @Composable
 fun Artwork(
     url: String?,
@@ -34,8 +98,8 @@ fun Artwork(
     iconSize: Dp = 24.dp,
     contentDescription: String? = null,
     seedKey: String? = null,
+    preferHighRes: Boolean = false,
 ) {
-    val context = LocalContext.current
     val shape = RoundedCornerShape(cornerRadius)
     val palette = if (seedKey.isNullOrBlank()) {
         listOf(
@@ -79,14 +143,12 @@ fun Artwork(
         )
 
         if (!url.isNullOrBlank()) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(url)
-                    .crossfade(220)
-                    .build(),
+            HighResImage(
+                url = url,
+                modifier = Modifier.fillMaxSize(),
                 contentDescription = contentDescription,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                preferHighRes = preferHighRes,
             )
         }
     }

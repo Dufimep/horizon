@@ -1,6 +1,5 @@
 package com.dufimep.horizon.ui.components
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -54,22 +53,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.dufimep.horizon.data.Track
 import com.dufimep.horizon.data.lyrics.Lyrics
+import com.dufimep.horizon.ui.theme.HorizonGradients
 import com.dufimep.horizon.ui.util.formatDuration
 
 sealed interface LyricsUiState {
@@ -146,32 +142,27 @@ fun LyricsSheet(
                 )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(14.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "Lirik",
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = SheetInk,
                 )
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
                 if (state is LyricsUiState.Ready && state.lyrics.synced) {
                     SyncBadge()
                 }
+                Spacer(Modifier.weight(1f))
+                if (state is LyricsUiState.Ready && state.lyrics.synced) {
+                    Text(
+                        text = "Ketuk untuk lompat",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = SheetMuted.copy(alpha = 0.6f),
+                    )
+                }
             }
-
-            Spacer(Modifier.height(2.dp))
-
-            Text(
-                text = when {
-                    state is LyricsUiState.Ready && state.lyrics.synced ->
-                        "Ketuk baris untuk melompat ke bagian itu"
-                    state is LyricsUiState.Ready -> "Lirik tanpa penanda waktu"
-                    else -> "Lirik dari LRCLIB"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = SheetMuted.copy(alpha = 0.7f),
-            )
 
             Spacer(Modifier.height(4.dp))
 
@@ -235,23 +226,17 @@ fun LyricsSheet(
 
 @Composable
 private fun LyricsBackdrop(track: Track) {
-    val context = LocalContext.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.linearGradient(HorizonGradients.forId(track.id))),
+    )
     if (!track.thumbnailUrl.isNullOrBlank()) {
-        AsyncImage(
-            model = ImageRequest.Builder(context)
-                .data(track.thumbnailUrl)
-                .crossfade(true)
-                .build(),
-            contentDescription = null,
+        HighResImage(
+            url = track.thumbnailUrl,
+            modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(72.dp)
-                .graphicsLayer {
-                    scaleX = 1.4f
-                    scaleY = 1.4f
-                    alpha = 0.6f
-                },
+            preferHighRes = true,
         )
     }
     Box(
@@ -259,9 +244,9 @@ private fun LyricsBackdrop(track: Track) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    0f to Color(0xA6111119),
-                    0.36f to Color(0xE80F0F16),
-                    0.72f to Color(0xFA0C0C12),
+                    0f to Color(0xCC08080D),
+                    0.32f to Color(0xB30B0B12),
+                    0.62f to Color(0xE60C0C12),
                     1f to Color(0xFF0A0A10),
                 ),
             ),
@@ -272,7 +257,7 @@ private fun LyricsBackdrop(track: Track) {
             .background(
                 Brush.radialGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
                         Color.Transparent,
                     ),
                     radius = 900f,
@@ -390,35 +375,41 @@ private fun LyricLineItem(
         animationSpec = tween(durationMillis = 280),
         label = "lyricEmphasis",
     )
-    val scale = 0.94f + 0.06f * emphasis
 
-    Box(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.11f * emphasis))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .animateContentSize()
             .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
+                alpha = 0.42f + 0.58f * emphasis
             }
-            .padding(horizontal = 12.dp, vertical = 9.dp),
-        contentAlignment = Alignment.Center,
+            .padding(vertical = 7.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(20.dp)
+                .clip(RoundedCornerShape(50))
+                .background(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.9f * emphasis),
+                ),
+        )
+        Spacer(Modifier.width(12.dp))
         Text(
             text = text,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Start,
             style = if (active) {
                 MaterialTheme.typography.headlineSmall
             } else {
-                MaterialTheme.typography.titleMedium
+                MaterialTheme.typography.titleLarge
             },
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
             color = if (active) {
-                MaterialTheme.colorScheme.primary
+                Color.White
             } else {
-                Color.White.copy(alpha = 0.36f + 0.20f * (1f - emphasis))
+                Color.White.copy(alpha = 0.78f)
             },
         )
     }

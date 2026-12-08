@@ -86,14 +86,18 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.9**
+          **Fitur v0.10**
+          - Now Playing full-screen: artwork memenuhi layar dengan scrim gelap yang lembut
+          - Thumbnail resolusi tinggi otomatis (maxresdefault → hqdefault) supaya artwork tidak buram
+          - Judul, artis, favorit, dan playlist menempel di bawah artwork seperti video player
+          - Tombol aksi bawah: lirik, timer tidur, bagikan, dan unduh offline
+          - Seek bar dengan waktu di bawah dan label kualitas AAC · 128 kbps
+          - Lirik imersif dengan backdrop artwork tajam, baris rata kiri, dan penanda aktif
           - Kustom tampilan di Pengaturan: font Jakarta/Sans/Serif/Mono
           - Ukuran teks Kecil, Normal, Besar, atau Ekstra
           - Lima warna aksen: Violet, Laut, Senja, Mint, dan Mawar
-          - Layar Now Playing baru: artwork besar dengan tombol favorit, playlist, dan unduh mengambang
           - Radio otomatis kini berupa chip ringkas, bukan kartu besar di bawah kontrol
           - Kartu pratinjau lirik langsung dengan baris aktif dan transisi halus
-          - Lirik imersif: backdrop artwork blur, baris aktif besar di tengah, auto-scroll
           - Skeleton loading lirik, empty state baru, seek bar, dan kontrol putar di lembar lirik
           - Ketuk baris lirik untuk melompat ke bagian itu
           - Lirik tersinkron dari LRCLIB dengan cache
