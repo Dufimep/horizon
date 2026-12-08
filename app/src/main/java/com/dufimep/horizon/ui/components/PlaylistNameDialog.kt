@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.dufimep.horizon.R
 
 @Composable
 fun PlaylistNameDialog(
@@ -30,7 +32,7 @@ fun PlaylistNameDialog(
                 value = value,
                 onValueChange = { value = it.take(60) },
                 singleLine = true,
-                label = { Text("Nama playlist") },
+                label = { Text(stringResource(R.string.a_playlist_name_label)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         },
@@ -44,7 +46,7 @@ fun PlaylistNameDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text(stringResource(R.string.a_action_cancel))
             }
         },
     )

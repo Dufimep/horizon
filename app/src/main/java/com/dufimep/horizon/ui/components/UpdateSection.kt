@@ -40,11 +40,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dufimep.horizon.R
 import com.dufimep.horizon.update.UpdateInfo
 import com.dufimep.horizon.update.UpdateState
-import java.util.Locale
 
 @Composable
 fun UpdateSection(
@@ -137,11 +138,11 @@ fun UpdateSection(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "Periksa otomatis",
+                        text = stringResource(R.string.b_update_auto_check),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        text = "Sekali sehari saat Horizon dibuka.",
+                        text = stringResource(R.string.b_update_auto_check_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -168,7 +169,9 @@ fun UpdateSection(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            title = { Text("Horizon v${info.versionName} tersedia") },
+            title = {
+                Text(stringResource(R.string.b_update_available_title, info.versionName))
+            },
             text = {
                 Column {
                     Text(
@@ -178,7 +181,11 @@ fun UpdateSection(
                     )
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = "Ukuran ${formatSize(info.sizeBytes)} · versi sekarang v$currentVersion",
+                        text = stringResource(
+                            R.string.b_update_size_current,
+                            formatSize(info.sizeBytes),
+                            currentVersion,
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     )
@@ -191,7 +198,7 @@ fun UpdateSection(
                         onDownload()
                     },
                 ) {
-                    Text("Unduh & pasang")
+                    Text(stringResource(R.string.b_update_download_install))
                 }
             },
             dismissButton = {
@@ -202,7 +209,7 @@ fun UpdateSection(
                             dialogVersion = ""
                         },
                     ) {
-                        Text("Nanti")
+                        Text(stringResource(R.string.b_update_later))
                     }
                     TextButton(
                         onClick = {
@@ -212,7 +219,7 @@ fun UpdateSection(
                         },
                     ) {
                         Text(
-                            text = "Lewati versi ini",
+                            text = stringResource(R.string.b_update_skip_version),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -321,7 +328,7 @@ private fun UpdateAction(
                 vertical = 8.dp,
             ),
         ) {
-            Text("Unduh")
+            Text(stringResource(R.string.b_update_download))
         }
 
         is UpdateState.Ready -> Button(
@@ -331,7 +338,7 @@ private fun UpdateAction(
                 vertical = 8.dp,
             ),
         ) {
-            Text("Pasang")
+            Text(stringResource(R.string.b_update_install))
         }
 
         is UpdateState.Downloading -> Text(
@@ -347,35 +354,55 @@ private fun UpdateAction(
                 modifier = Modifier.size(17.dp),
             )
             Spacer(Modifier.width(5.dp))
-            Text(if (state is UpdateState.Failed) "Coba lagi" else "Periksa")
+            Text(
+                if (state is UpdateState.Failed) {
+                    stringResource(R.string.b_retry)
+                } else {
+                    stringResource(R.string.b_update_check)
+                },
+            )
         }
     }
 }
 
+@Composable
 private fun statusTitle(state: UpdateState, currentVersion: String): String = when (state) {
-    is UpdateState.Available -> "v${state.info.versionName} tersedia"
-    is UpdateState.Downloading -> "Mengunduh v${state.info.versionName}"
-    is UpdateState.Ready -> "v${state.info.versionName} siap dipasang"
-    is UpdateState.Failed -> "Pembaruan gagal"
-    is UpdateState.UpToDate -> "Horizon v$currentVersion"
-    is UpdateState.Checking -> "Memeriksa pembaruan…"
-    else -> "Horizon v$currentVersion"
+    is UpdateState.Available ->
+        stringResource(R.string.b_update_title_available, state.info.versionName)
+    is UpdateState.Downloading ->
+        stringResource(R.string.b_update_title_downloading, state.info.versionName)
+    is UpdateState.Ready ->
+        stringResource(R.string.b_update_title_ready, state.info.versionName)
+    is UpdateState.Failed -> stringResource(R.string.b_update_title_failed)
+    is UpdateState.UpToDate -> stringResource(R.string.b_update_title_current, currentVersion)
+    is UpdateState.Checking -> stringResource(R.string.b_update_title_checking)
+    else -> stringResource(R.string.b_update_title_current, currentVersion)
 }
 
+@Composable
 private fun statusSubtitle(state: UpdateState): String = when (state) {
     is UpdateState.Available ->
-        "${formatSize(state.info.sizeBytes)} · ketuk Unduh untuk memperbarui"
+        stringResource(
+            R.string.b_update_subtitle_available,
+            formatSize(state.info.sizeBytes),
+        )
     is UpdateState.Downloading -> {
         val percent = state.progress?.let { "${(it * 100).toInt()}% · " }.orEmpty()
-        "$percent${formatSize(state.downloaded)} dari ${formatSize(state.total)}"
+        stringResource(
+            R.string.b_update_subtitle_downloading,
+            percent,
+            formatSize(state.downloaded),
+            formatSize(state.total),
+        )
     }
-    is UpdateState.Ready -> "Ketuk Pasang, lalu setujui di layar Android."
+    is UpdateState.Ready -> stringResource(R.string.b_update_subtitle_ready)
     is UpdateState.Failed -> state.message
-    is UpdateState.UpToDate -> "Versi terbaru sudah terpasang."
-    is UpdateState.Checking -> "Menghubungi GitHub Releases."
-    else -> "Unduh versi terbaru langsung dari dalam aplikasi."
+    is UpdateState.UpToDate -> stringResource(R.string.b_update_subtitle_uptodate)
+    is UpdateState.Checking -> stringResource(R.string.b_update_subtitle_checking)
+    else -> stringResource(R.string.b_update_subtitle_idle)
 }
 
+@Composable
 private fun releaseNotes(info: UpdateInfo): String {
     val cleaned = info.notes.lineSequence()
         .map { line ->
@@ -394,11 +421,12 @@ private fun releaseNotes(info: UpdateInfo): String {
         }
         .take(8)
         .joinToString("\n")
-    return cleaned.ifBlank { "Perbaikan dan peningkatan terbaru dari Horizon." }
+    return cleaned.ifBlank { stringResource(R.string.b_update_notes_fallback) }
 }
 
+@Composable
 private fun formatSize(bytes: Long): String {
-    if (bytes <= 0L) return "ukuran tidak diketahui"
+    if (bytes <= 0L) return stringResource(R.string.b_update_size_unknown)
     val megabytes = bytes / (1024.0 * 1024.0)
-    return String.format(Locale.US, "%.1f MB", megabytes)
+    return stringResource(R.string.b_size_mb, megabytes)
 }

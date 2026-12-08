@@ -1,5 +1,6 @@
 package com.dufimep.horizon.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -67,6 +68,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -74,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.DownloadEntry
 import com.dufimep.horizon.data.DownloadProgress
 import com.dufimep.horizon.data.DownloadRepository
@@ -101,11 +104,11 @@ import com.dufimep.horizon.ui.util.sortsForDownloads
 import com.dufimep.horizon.ui.util.sortsForPlaylists
 import com.dufimep.horizon.ui.util.sortsForTracks
 
-private enum class LibraryTab(val label: String) {
-    FAVORITES("Favorit"),
-    PLAYLISTS("Playlist"),
-    HISTORY("Riwayat"),
-    DOWNLOADS("Unduhan"),
+private enum class LibraryTab(@StringRes val labelRes: Int) {
+    FAVORITES(R.string.a_tab_favorites),
+    PLAYLISTS(R.string.a_tab_playlists),
+    HISTORY(R.string.a_tab_history),
+    DOWNLOADS(R.string.a_tab_downloads),
 }
 
 @Composable
@@ -186,13 +189,13 @@ fun LibraryScreen(
         ) {
             item {
                 Text(
-                    text = "Koleksi",
+                    text = stringResource(R.string.a_library_title),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Favorit, playlist, riwayat, dan unduhanmu tersimpan di sini.",
+                    text = stringResource(R.string.a_library_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -220,10 +223,10 @@ fun LibraryScreen(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
                     placeholder = when (selectedTab) {
-                        LibraryTab.FAVORITES -> "Cari favorit"
-                        LibraryTab.PLAYLISTS -> "Cari playlist"
-                        LibraryTab.HISTORY -> "Cari di riwayat"
-                        LibraryTab.DOWNLOADS -> "Cari unduhan"
+                        LibraryTab.FAVORITES -> stringResource(R.string.a_library_search_favorites)
+                        LibraryTab.PLAYLISTS -> stringResource(R.string.a_library_search_playlists)
+                        LibraryTab.HISTORY -> stringResource(R.string.a_library_search_history)
+                        LibraryTab.DOWNLOADS -> stringResource(R.string.a_library_search_downloads)
                     },
                     sort = activeSort,
                     sorts = availableSorts,
@@ -296,9 +299,9 @@ fun LibraryScreen(
 
     if (showCreateDialog) {
         PlaylistNameDialog(
-            title = "Buat playlist",
+            title = stringResource(R.string.a_playlist_create_title),
             initial = createName,
-            confirmLabel = "Buat",
+            confirmLabel = stringResource(R.string.a_action_create),
             onDismiss = { showCreateDialog = false },
             onConfirm = { name ->
                 showCreateDialog = false
@@ -309,9 +312,9 @@ fun LibraryScreen(
 
     renaming?.let { playlist ->
         PlaylistNameDialog(
-            title = "Ubah nama playlist",
+            title = stringResource(R.string.a_playlist_rename_title),
             initial = renameText,
-            confirmLabel = "Simpan",
+            confirmLabel = stringResource(R.string.a_action_save),
             onDismiss = { renaming = null },
             onConfirm = { name ->
                 renaming = null
@@ -323,8 +326,12 @@ fun LibraryScreen(
     deleting?.let { playlist ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Hapus playlist?") },
-            text = { Text("\"${playlist.name}\" akan dihapus. Lagu di dalamnya tidak dihapus dari favorit.") },
+            title = { Text(stringResource(R.string.a_playlist_delete_title)) },
+            text = {
+                Text(
+                    stringResource(R.string.a_playlist_delete_body, playlist.name),
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -332,12 +339,12 @@ fun LibraryScreen(
                         libraryRepository.deletePlaylist(playlist.id)
                     },
                 ) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.a_action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deleting = null }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.a_action_cancel))
                 }
             },
         )
@@ -346,8 +353,8 @@ fun LibraryScreen(
     if (showClearHistoryDialog) {
         AlertDialog(
             onDismissRequest = { showClearHistoryDialog = false },
-            title = { Text("Hapus riwayat?") },
-            text = { Text("Riwayat pendengaran akan dikosongkan. Favorit dan playlist tetap aman.") },
+            title = { Text(stringResource(R.string.a_history_clear_title)) },
+            text = { Text(stringResource(R.string.a_history_clear_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -355,12 +362,12 @@ fun LibraryScreen(
                         libraryRepository.clearHistory()
                     },
                 ) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.a_action_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearHistoryDialog = false }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.a_action_cancel))
                 }
             },
         )
@@ -369,8 +376,8 @@ fun LibraryScreen(
     if (showClearDownloadsDialog) {
         AlertDialog(
             onDismissRequest = { showClearDownloadsDialog = false },
-            title = { Text("Hapus semua unduhan?") },
-            text = { Text("Semua lagu offline akan dihapus dari perangkat. Favorit dan playlist tetap aman.") },
+            title = { Text(stringResource(R.string.a_downloads_clear_title)) },
+            text = { Text(stringResource(R.string.a_downloads_clear_body)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -378,12 +385,12 @@ fun LibraryScreen(
                         downloadRepository.clearAll()
                     },
                 ) {
-                    Text("Hapus semua", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.a_action_delete_all), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearDownloadsDialog = false }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.a_action_cancel))
                 }
             },
         )
@@ -402,13 +409,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.favoriteItems(
     item {
         Spacer(Modifier.height(26.dp))
         SectionHeader(
-            title = "Favorit",
+            title = stringResource(R.string.a_tab_favorites),
             subtitle = if (favorites.isEmpty()) {
-                "Belum ada lagu favorit"
+                stringResource(R.string.a_library_favorites_empty_subtitle)
             } else {
-                "${favorites.size} lagu tersimpan"
+                stringResource(R.string.a_library_favorites_count, favorites.size)
             },
-            actionLabel = if (favorites.isEmpty()) null else "Putar",
+            actionLabel = if (favorites.isEmpty()) {
+                null
+            } else {
+                stringResource(R.string.a_action_play)
+            },
             onAction = if (favorites.isEmpty()) null else {
                 { onPlayTracks(favorites, 0) }
             },
@@ -421,9 +432,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.favoriteItems(
             if (searchQuery.isBlank()) {
                 EmptyState(
                     icon = Icons.Rounded.Favorite,
-                    title = "Belum ada favorit",
-                    body = "Ketuk ikon hati di pemutar atau di daftar lagu untuk menyimpannya di sini.",
-                    actionLabel = "Cari musik",
+                    title = stringResource(R.string.a_library_favorites_empty_title),
+                    body = stringResource(R.string.a_library_favorites_empty_body),
+                    actionLabel = stringResource(R.string.a_action_find_music),
                     onAction = onOpenSearch,
                 )
             } else {
@@ -463,13 +474,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.playlistItems(
     item {
         Spacer(Modifier.height(26.dp))
         SectionHeader(
-            title = "Playlist",
+            title = stringResource(R.string.a_tab_playlists),
             subtitle = if (playlists.isEmpty()) {
-                "Susun lagu sesuai suasana"
+                stringResource(R.string.a_library_playlists_empty_subtitle)
             } else {
-                "${playlists.size} playlist"
+                stringResource(R.string.a_library_playlists_count, playlists.size)
             },
-            actionLabel = "Buat",
+            actionLabel = stringResource(R.string.a_action_create),
             onAction = onCreate,
         )
         Spacer(Modifier.height(8.dp))
@@ -480,9 +491,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.playlistItems(
             if (searchQuery.isBlank()) {
                 EmptyState(
                     icon = Icons.Rounded.PlaylistPlay,
-                    title = "Belum ada playlist",
-                    body = "Buat playlist untuk mengelompokkan lagu favoritmu, lalu tambahkan dari pemutar.",
-                    actionLabel = "Buat playlist",
+                    title = stringResource(R.string.a_library_playlists_empty_title),
+                    body = stringResource(R.string.a_library_playlists_empty_body),
+                    actionLabel = stringResource(R.string.a_playlist_create_title),
                     onAction = onCreate,
                 )
             } else {
@@ -518,13 +529,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.historyItems(
     item {
         Spacer(Modifier.height(26.dp))
         SectionHeader(
-            title = "Riwayat",
+            title = stringResource(R.string.a_tab_history),
             subtitle = if (history.isEmpty()) {
-                "Belum ada lagu yang diputar"
+                stringResource(R.string.a_library_history_empty_subtitle)
             } else {
-                "${history.size} lagu terakhir"
+                stringResource(R.string.a_library_history_count, history.size)
             },
-            actionLabel = if (history.isEmpty()) null else "Hapus",
+            actionLabel = if (history.isEmpty()) {
+                null
+            } else {
+                stringResource(R.string.a_action_delete)
+            },
             onAction = if (history.isEmpty()) null else onClear,
         )
         Spacer(Modifier.height(8.dp))
@@ -535,9 +550,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.historyItems(
             if (searchQuery.isBlank()) {
                 EmptyState(
                     icon = Icons.Rounded.History,
-                    title = "Riwayat masih kosong",
-                    body = "Lagu yang kamu putar akan tersimpan di sini, bahkan setelah aplikasi ditutup.",
-                    actionLabel = "Cari musik",
+                    title = stringResource(R.string.a_library_history_empty_title),
+                    body = stringResource(R.string.a_library_history_empty_body),
+                    actionLabel = stringResource(R.string.a_action_find_music),
                     onAction = onOpenSearch,
                 )
             } else {
@@ -592,14 +607,27 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
     item {
         Spacer(Modifier.height(26.dp))
         SectionHeader(
-            title = "Unduhan",
+            title = stringResource(R.string.a_tab_downloads),
             subtitle = when {
                 searchQuery.isNotBlank() ->
-                    "${downloads.size} hasil · ${formatBytes(totalSize)}"
-                downloads.isEmpty() && active.isEmpty() -> "Belum ada lagu offline"
-                else -> "${downloads.size} lagu · ${formatBytes(totalSize)}"
+                    stringResource(
+                        R.string.a_library_downloads_search_count,
+                        downloads.size,
+                        formatBytes(totalSize),
+                    )
+                downloads.isEmpty() && active.isEmpty() ->
+                    stringResource(R.string.a_library_downloads_empty_subtitle)
+                else -> stringResource(
+                    R.string.a_library_downloads_count,
+                    downloads.size,
+                    formatBytes(totalSize),
+                )
             },
-            actionLabel = if (downloads.isEmpty()) null else "Putar",
+            actionLabel = if (downloads.isEmpty()) {
+                null
+            } else {
+                stringResource(R.string.a_action_play)
+            },
             onAction = if (downloads.isEmpty()) null else {
                 { onPlayTracks(tracks, 0) }
             },
@@ -618,7 +646,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(if (paused) "Lanjutkan" else "Jeda")
+                        Text(
+                            if (paused) {
+                                stringResource(R.string.a_action_resume)
+                            } else {
+                                stringResource(R.string.a_action_pause)
+                            },
+                        )
                     }
                 }
                 if (downloads.isNotEmpty()) {
@@ -631,7 +665,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "Hapus semua",
+                            text = stringResource(R.string.a_action_delete_all),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -655,9 +689,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
         item {
             Text(
                 text = if (paused) {
-                    "$queuedCount lagu menunggu · unduhan dijeda"
+                    stringResource(R.string.a_library_downloads_queue_paused, queuedCount)
                 } else {
-                    "$queuedCount lagu menunggu di antrean"
+                    stringResource(R.string.a_library_downloads_queue, queuedCount)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -670,7 +704,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
     if (failed.isNotEmpty()) {
         item {
             Text(
-                text = "Gagal diunduh",
+                text = stringResource(R.string.a_library_downloads_failed),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -706,9 +740,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
             item {
                 EmptyState(
                     icon = Icons.Rounded.Download,
-                    title = "Belum ada unduhan",
-                    body = "Ketuk ikon unduh di pemutar untuk menyimpan lagu dan memutarnya tanpa internet.",
-                    actionLabel = "Cari musik",
+                    title = stringResource(R.string.a_library_downloads_empty_title),
+                    body = stringResource(R.string.a_library_downloads_empty_body),
+                    actionLabel = stringResource(R.string.a_action_find_music),
                     onAction = onOpenSearch,
                 )
             }
@@ -740,7 +774,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Hapus unduhan",
+                                contentDescription = stringResource(R.string.a_download_remove),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                                 modifier = Modifier.size(18.dp),
                             )
@@ -781,7 +815,7 @@ private fun FailedDownloadRow(
             )
         }
         TextButton(onClick = onRetry) {
-            Text("Coba lagi")
+            Text(stringResource(R.string.a_action_retry))
         }
     }
 }
@@ -825,7 +859,7 @@ private fun DownloadBanner(
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Mengunduh",
+                    text = stringResource(R.string.a_library_downloading),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
@@ -855,7 +889,7 @@ private fun DownloadBanner(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
-                    contentDescription = "Batalkan unduhan",
+                    contentDescription = stringResource(R.string.a_download_cancel),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
@@ -895,7 +929,9 @@ private fun DownloadBanner(
             Spacer(Modifier.weight(1f))
             val detail = listOfNotNull(
                 speed.takeIf { it.isNotEmpty() },
-                eta.takeIf { it.isNotEmpty() }?.let { "sisa $it" },
+                eta.takeIf { it.isNotEmpty() }?.let {
+                    stringResource(R.string.a_library_downloads_remaining, it)
+                },
             ).joinToString(" · ")
             if (detail.isNotEmpty()) {
                 Text(
@@ -937,7 +973,7 @@ private fun DownloadErrorBanner(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = "Tutup",
+                contentDescription = stringResource(R.string.a_action_close),
                 tint = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.size(17.dp),
             )
@@ -1013,7 +1049,7 @@ private fun LibrarySearchBar(
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Hapus pencarian",
+                        contentDescription = stringResource(R.string.a_library_clear_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
@@ -1038,7 +1074,7 @@ private fun LibrarySearchBar(
                 ) {
                     sorts.forEach { option ->
                         DropdownMenuItem(
-                            text = { Text(option.label) },
+                            text = { Text(stringResource(option.labelRes)) },
                             onClick = {
                                 onSortChange(option)
                                 sortOpen = false
@@ -1068,9 +1104,9 @@ private fun NoResultsState(
 ) {
     EmptyState(
         icon = Icons.Rounded.SearchOff,
-        title = "Tidak ditemukan",
-        body = "Tidak ada hasil untuk \"$query\". Coba kata kunci lain.",
-        actionLabel = "Hapus pencarian",
+        title = stringResource(R.string.a_library_no_results_title),
+        body = stringResource(R.string.a_library_no_results_body, query),
+        actionLabel = stringResource(R.string.a_library_clear_search),
         onAction = onClear,
     )
 }
@@ -1105,7 +1141,7 @@ private fun LibraryTabRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = tab.label,
+                    text = stringResource(tab.labelRes),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.onPrimary
@@ -1170,7 +1206,7 @@ private fun SummaryCard(
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = "KOLEKSI PRIBADI",
+                    text = stringResource(R.string.a_library_summary_kicker),
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 1.4.sp,
                     color = Color.White.copy(alpha = 0.82f),
@@ -1180,10 +1216,26 @@ private fun SummaryCard(
             Spacer(Modifier.height(18.dp))
 
             Row(Modifier.fillMaxWidth()) {
-                SummaryStat("Favorit", favoriteCount, Modifier.weight(1f))
-                SummaryStat("Playlist", playlistCount, Modifier.weight(1f))
-                SummaryStat("Riwayat", historyCount, Modifier.weight(1f))
-                SummaryStat("Unduhan", downloadCount, Modifier.weight(1f))
+                SummaryStat(
+                    stringResource(R.string.a_tab_favorites),
+                    favoriteCount,
+                    Modifier.weight(1f),
+                )
+                SummaryStat(
+                    stringResource(R.string.a_tab_playlists),
+                    playlistCount,
+                    Modifier.weight(1f),
+                )
+                SummaryStat(
+                    stringResource(R.string.a_tab_history),
+                    historyCount,
+                    Modifier.weight(1f),
+                )
+                SummaryStat(
+                    stringResource(R.string.a_tab_downloads),
+                    downloadCount,
+                    Modifier.weight(1f),
+                )
             }
 
             Spacer(Modifier.height(14.dp))
@@ -1197,7 +1249,7 @@ private fun SummaryCard(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "Cari lagu untuk menambah koleksi",
+                    text = stringResource(R.string.a_library_summary_cta),
                     style = MaterialTheme.typography.labelMedium,
                     color = Color.White.copy(alpha = 0.9f),
                 )
@@ -1266,7 +1318,10 @@ private fun PlaylistRow(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "${playlist.tracks.size} lagu",
+                text = stringResource(
+                    R.string.a_playlist_song_count,
+                    playlist.tracks.size,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1282,7 +1337,7 @@ private fun PlaylistRow(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.MoreVert,
-                    contentDescription = "Opsi playlist",
+                    contentDescription = stringResource(R.string.a_playlist_options),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
@@ -1292,7 +1347,7 @@ private fun PlaylistRow(
                 onDismissRequest = { menuOpen = false },
             ) {
                 DropdownMenuItem(
-                    text = { Text("Ubah nama") },
+                    text = { Text(stringResource(R.string.a_action_rename)) },
                     leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                     onClick = {
                         menuOpen = false
@@ -1300,7 +1355,7 @@ private fun PlaylistRow(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Hapus playlist") },
+                    text = { Text(stringResource(R.string.a_action_delete_playlist)) },
                     leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
                     onClick = {
                         menuOpen = false
@@ -1326,7 +1381,9 @@ private fun HeartButton(
     ) {
         Icon(
             imageVector = if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            contentDescription = if (favorite) "Hapus dari favorit" else "Tambah ke favorit",
+            contentDescription = stringResource(
+                if (favorite) R.string.a_favorite_remove else R.string.a_favorite_add,
+            ),
             tint = if (favorite) {
                 MaterialTheme.colorScheme.primary
             } else {

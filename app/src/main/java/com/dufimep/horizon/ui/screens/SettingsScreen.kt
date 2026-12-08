@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -134,13 +135,13 @@ fun SettingsScreen(
         ) {
             item {
                 Text(
-                    text = "Pengaturan",
+                    text = stringResource(R.string.b_settings_title),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Sesuaikan Horizon dengan caramu.",
+                    text = stringResource(R.string.b_settings_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -153,8 +154,8 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 SectionHeader(
-                    title = "Tampilan",
-                    subtitle = "Pilih tema yang paling nyaman",
+                    title = stringResource(R.string.b_settings_appearance_title),
+                    subtitle = stringResource(R.string.b_settings_appearance_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -172,8 +173,8 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 SectionHeader(
-                    title = "Kustom tampilan",
-                    subtitle = "Huruf, ukuran teks, dan warna aksen",
+                    title = stringResource(R.string.b_settings_custom_title),
+                    subtitle = stringResource(R.string.b_settings_custom_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 AppearanceSection(
@@ -189,8 +190,8 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 SectionHeader(
-                    title = "Pemutaran",
-                    subtitle = "Radio pintar dan rekomendasi",
+                    title = stringResource(R.string.b_settings_playback_title),
+                    subtitle = stringResource(R.string.b_settings_playback_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 Surface(
@@ -206,8 +207,8 @@ fun SettingsScreen(
                 ) {
                     ToggleRow(
                         icon = Icons.Rounded.Radio,
-                        title = "Radio otomatis",
-                        subtitle = "Setelah antrean habis, Horizon memutar lagu yang mirip.",
+                        title = stringResource(R.string.b_settings_auto_radio),
+                        subtitle = stringResource(R.string.b_settings_auto_radio_subtitle),
                         checked = autoRadio,
                         onCheckedChange = playbackManager::setAutoplay,
                     )
@@ -224,8 +225,8 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 SectionHeader(
-                    title = "Bahasa aplikasi",
-                    subtitle = "Bahasa antarmuka Horizon",
+                    title = stringResource(R.string.b_settings_language_title),
+                    subtitle = stringResource(R.string.b_settings_language_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 Surface(
@@ -243,7 +244,7 @@ fun SettingsScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppLanguage.entries.forEach { language ->
                                 AppearanceChip(
-                                    label = language.label,
+                                    label = appLanguageLabel(language),
                                     selected = appLanguage == language,
                                     modifier = Modifier.weight(1f),
                                     onClick = {
@@ -256,7 +257,7 @@ fun SettingsScreen(
                         }
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            text = "Sistem mengikuti bahasa perangkat. Perubahan langsung diterapkan.",
+                            text = stringResource(R.string.b_settings_language_note),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         )
@@ -282,8 +283,8 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 SectionHeader(
-                    title = "Pembaruan",
-                    subtitle = "Versi baru langsung dari dalam aplikasi",
+                    title = stringResource(R.string.b_settings_update_title),
+                    subtitle = stringResource(R.string.b_settings_update_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 UpdateSection(
@@ -300,12 +301,12 @@ fun SettingsScreen(
                             InstallResult.STARTED -> Unit
                             InstallResult.NEEDS_PERMISSION -> Toast.makeText(
                                 context,
-                                "Izinkan instalasi dari Horizon, lalu ketuk Pasang lagi.",
+                                context.getString(R.string.b_settings_update_permission_toast),
                                 Toast.LENGTH_LONG,
                             ).show()
                             InstallResult.FAILED -> Toast.makeText(
                                 context,
-                                "Installer Android tidak dapat dibuka.",
+                                context.getString(R.string.b_settings_installer_error_toast),
                                 Toast.LENGTH_SHORT,
                             ).show()
                         }
@@ -317,8 +318,8 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 SectionHeader(
-                    title = "Sumber musik",
-                    subtitle = "Tanpa akun, tanpa langganan",
+                    title = stringResource(R.string.b_settings_music_source_title),
+                    subtitle = stringResource(R.string.b_settings_music_source_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 Surface(
@@ -335,8 +336,8 @@ fun SettingsScreen(
                     Column {
                         InfoRow(
                             icon = Icons.Rounded.MusicNote,
-                            title = "Katalog online",
-                            subtitle = "Pencarian dan metadata lagu",
+                            title = stringResource(R.string.b_settings_catalog_online),
+                            subtitle = stringResource(R.string.b_settings_catalog_online_subtitle),
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -345,7 +346,7 @@ fun SettingsScreen(
                         InfoRow(
                             icon = Icons.Rounded.Code,
                             title = "NewPipeExtractor",
-                            subtitle = "Ekstraksi audio hingga 128 kbps",
+                            subtitle = stringResource(R.string.b_settings_audio_extraction_subtitle),
                         )
                     }
                 }
@@ -354,8 +355,8 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 SectionHeader(
-                    title = "Tentang",
-                    subtitle = "Open source, dibuat dengan bangga",
+                    title = stringResource(R.string.b_settings_about_title),
+                    subtitle = stringResource(R.string.b_settings_about_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 Surface(
@@ -372,8 +373,11 @@ fun SettingsScreen(
                     Column {
                         SettingsRow(
                             icon = Icons.Rounded.Info,
-                            title = "Versi",
-                            subtitle = "Horizon ${BuildConfig.VERSION_NAME} · GPL-3.0",
+                            title = stringResource(R.string.b_settings_version_title),
+                            subtitle = stringResource(
+                                R.string.b_settings_version_value,
+                                BuildConfig.VERSION_NAME,
+                            ),
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(horizontal = 16.dp),
@@ -381,7 +385,7 @@ fun SettingsScreen(
                         )
                         SettingsRow(
                             icon = Icons.Rounded.OpenInNew,
-                            title = "Repositori GitHub",
+                            title = stringResource(R.string.b_settings_github),
                             subtitle = "Dufimep/horizon",
                             onClick = { openLink(REPO_URL) },
                         )
@@ -391,8 +395,8 @@ fun SettingsScreen(
                         )
                         SettingsRow(
                             icon = Icons.Rounded.Code,
-                            title = "Lisensi open source",
-                            subtitle = "GNU GPL v3.0 dan lainnya",
+                            title = stringResource(R.string.b_settings_licenses),
+                            subtitle = stringResource(R.string.b_settings_licenses_summary),
                             onClick = { showLicenses = true },
                         )
                     }
@@ -402,13 +406,13 @@ fun SettingsScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 Text(
-                    text = "Dibuat dengan ♥ untuk musik.",
+                    text = stringResource(R.string.b_settings_footer_love),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Proyek open source independen.",
+                    text = stringResource(R.string.b_settings_footer_independent),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                 )
@@ -419,21 +423,15 @@ fun SettingsScreen(
     if (showLicenses) {
         AlertDialog(
             onDismissRequest = { showLicenses = false },
-            title = { Text("Lisensi open source") },
+            title = { Text(stringResource(R.string.b_settings_licenses)) },
             text = {
                 Text(
-                    text = "Horizon dilisensikan di bawah GNU GPL v3.0.\n\n" +
-                        "NewPipeExtractor — GPL-3.0\n" +
-                        "AndroidX Media3 — Apache-2.0\n" +
-                        "Jetpack Compose — Apache-2.0\n" +
-                        "Coil — Apache-2.0\n" +
-                        "OkHttp — Apache-2.0\n" +
-                        "Plus Jakarta Sans — SIL OFL 1.1",
+                    text = stringResource(R.string.b_settings_licenses_body),
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showLicenses = false }) {
-                    Text("Tutup")
+                    Text(stringResource(R.string.b_close))
                 }
             },
         )
@@ -496,7 +494,10 @@ private fun ProfileCard() {
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "v${BuildConfig.VERSION_NAME} · GPL-3.0",
+                    text = stringResource(
+                        R.string.b_settings_profile_version,
+                        BuildConfig.VERSION_NAME,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.8f),
                 )
@@ -510,7 +511,7 @@ private fun ProfileCard() {
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 Text(
-                    text = "OPEN SOURCE",
+                    text = stringResource(R.string.b_badge_open_source),
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 0.8.sp,
                     color = Color.White,
@@ -529,10 +530,11 @@ private fun ThemeTile(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(20.dp)
-    val (label, icon) = when (mode) {
-        ThemeMode.SYSTEM -> "Sistem" to Icons.Rounded.BrightnessAuto
-        ThemeMode.LIGHT -> "Terang" to Icons.Rounded.LightMode
-        ThemeMode.DARK -> "Gelap" to Icons.Rounded.DarkMode
+    val label = themeModeLabel(mode)
+    val icon = when (mode) {
+        ThemeMode.SYSTEM -> Icons.Rounded.BrightnessAuto
+        ThemeMode.LIGHT -> Icons.Rounded.LightMode
+        ThemeMode.DARK -> Icons.Rounded.DarkMode
     }
 
     Column(
@@ -804,12 +806,15 @@ private fun AppearanceSection(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         ) {
-            AppearanceLabel(icon = Icons.Rounded.TextFields, text = "Font")
+            AppearanceLabel(
+                icon = Icons.Rounded.TextFields,
+                text = stringResource(R.string.b_settings_font_label),
+            )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppFont.entries.forEach { font ->
                     AppearanceChip(
-                        label = font.label,
+                        label = appFontLabel(font),
                         selected = appFont == font,
                         modifier = Modifier.weight(1f),
                         onClick = { onFontChange(font) },
@@ -819,12 +824,15 @@ private fun AppearanceSection(
 
             Spacer(Modifier.height(18.dp))
 
-            AppearanceLabel(icon = Icons.Rounded.FormatSize, text = "Ukuran teks")
+            AppearanceLabel(
+                icon = Icons.Rounded.FormatSize,
+                text = stringResource(R.string.b_settings_text_size_label),
+            )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextSize.entries.forEach { size ->
                     AppearanceChip(
-                        label = size.label,
+                        label = appTextSizeLabel(size),
                         selected = appTextSize == size,
                         modifier = Modifier.weight(1f),
                         onClick = { onTextSizeChange(size) },
@@ -834,7 +842,10 @@ private fun AppearanceSection(
 
             Spacer(Modifier.height(18.dp))
 
-            AppearanceLabel(icon = Icons.Rounded.Palette, text = "Warna aksen")
+            AppearanceLabel(
+                icon = Icons.Rounded.Palette,
+                text = stringResource(R.string.b_settings_accent_label),
+            )
             Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -962,7 +973,7 @@ private fun AccentSwatch(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = accent.label,
+            text = appAccentLabel(accent),
             style = MaterialTheme.typography.labelSmall,
             letterSpacing = 0.sp,
             color = if (selected) {
@@ -974,4 +985,43 @@ private fun AccentSwatch(
             overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+@Composable
+private fun appLanguageLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.SYSTEM -> stringResource(R.string.b_language_system)
+    AppLanguage.INDONESIAN -> stringResource(R.string.b_language_indonesian)
+    AppLanguage.ENGLISH -> stringResource(R.string.b_language_english)
+}
+
+@Composable
+private fun themeModeLabel(mode: ThemeMode): String = when (mode) {
+    ThemeMode.SYSTEM -> stringResource(R.string.b_theme_system)
+    ThemeMode.LIGHT -> stringResource(R.string.b_theme_light)
+    ThemeMode.DARK -> stringResource(R.string.b_theme_dark)
+}
+
+@Composable
+private fun appFontLabel(font: AppFont): String = when (font) {
+    AppFont.JAKARTA -> stringResource(R.string.b_font_jakarta)
+    AppFont.SANS -> stringResource(R.string.b_font_sans)
+    AppFont.SERIF -> stringResource(R.string.b_font_serif)
+    AppFont.MONO -> stringResource(R.string.b_font_mono)
+}
+
+@Composable
+private fun appTextSizeLabel(size: AppTextSize): String = when (size) {
+    AppTextSize.SMALL -> stringResource(R.string.b_text_size_small)
+    AppTextSize.NORMAL -> stringResource(R.string.b_text_size_normal)
+    AppTextSize.LARGE -> stringResource(R.string.b_text_size_large)
+    AppTextSize.EXTRA -> stringResource(R.string.b_text_size_extra)
+}
+
+@Composable
+private fun appAccentLabel(accent: AppAccent): String = when (accent) {
+    AppAccent.VIOLET -> stringResource(R.string.b_accent_violet)
+    AppAccent.OCEAN -> stringResource(R.string.b_accent_ocean)
+    AppAccent.SUNSET -> stringResource(R.string.b_accent_sunset)
+    AppAccent.MINT -> stringResource(R.string.b_accent_mint)
+    AppAccent.ROSE -> stringResource(R.string.b_accent_rose)
 }

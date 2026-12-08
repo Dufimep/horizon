@@ -37,9 +37,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Track
 import com.dufimep.horizon.data.remote.RemotePlaylistDetail
@@ -67,13 +70,14 @@ fun RemotePlaylistScreen(
     var error by remember(playlistUrl) { mutableStateOf<String?>(null) }
     var reloadKey by remember(playlistUrl) { mutableStateOf(0) }
     var savedPlaylistId by remember(playlistUrl) { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
 
     LaunchedEffect(playlistUrl, reloadKey) {
         isLoading = true
         error = null
         runCatching { musicSource.playlistDetail(playlistUrl) }
             .onSuccess { detail = it }
-            .onFailure { error = it.message ?: "Gagal memuat playlist" }
+            .onFailure { error = it.message ?: context.getString(R.string.a_remote_playlist_load_error) }
         isLoading = false
     }
 
@@ -120,7 +124,7 @@ fun RemotePlaylistScreen(
                                     modifier = Modifier.size(20.dp),
                                 )
                                 Spacer(Modifier.width(8.dp))
-                                Text("Putar semua")
+                                Text(stringResource(R.string.a_action_play_all))
                             }
 
                             if (savedPlaylistId == null) {
@@ -131,7 +135,7 @@ fun RemotePlaylistScreen(
                                             tracks = playlist.tracks,
                                         )
                                         savedPlaylistId = saved.id
-                                        onMessage("Playlist disimpan ke koleksi")
+                                        onMessage(context.getString(R.string.a_remote_playlist_saved_message))
                                     },
                                     enabled = playlist.tracks.isNotEmpty(),
                                     shape = RoundedCornerShape(18.dp),
@@ -142,11 +146,11 @@ fun RemotePlaylistScreen(
                                         modifier = Modifier.size(20.dp),
                                     )
                                     Spacer(Modifier.width(8.dp))
-                                    Text("Simpan")
+                                    Text(stringResource(R.string.a_action_save))
                                 }
                             } else {
                                 Text(
-                                    text = "Tersimpan di koleksi",
+                                    text = stringResource(R.string.a_remote_playlist_saved),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(vertical = 12.dp),
@@ -155,11 +159,11 @@ fun RemotePlaylistScreen(
                         }
                         Spacer(Modifier.height(26.dp))
                         SectionHeader(
-                            title = "Lagu",
+                            title = stringResource(R.string.a_section_songs),
                             subtitle = if (playlist.tracks.isEmpty()) {
-                                "Belum ada lagu"
+                                stringResource(R.string.a_no_songs)
                             } else {
-                                "${playlist.tracks.size} lagu"
+                                stringResource(R.string.a_playlist_song_count, playlist.tracks.size)
                             },
                         )
                         Spacer(Modifier.height(8.dp))
@@ -169,8 +173,8 @@ fun RemotePlaylistScreen(
                         item {
                             EmptyState(
                                 icon = Icons.Rounded.PlaylistPlay,
-                                title = "Playlist kosong",
-                                body = "Playlist ini belum memiliki lagu yang bisa diputar.",
+                                title = stringResource(R.string.a_remote_playlist_empty_title),
+                                body = stringResource(R.string.a_remote_playlist_empty_body),
                             )
                         }
                     } else {
@@ -211,9 +215,9 @@ fun RemotePlaylistScreen(
                     TopBar(onBack = onBack)
                     EmptyState(
                         icon = Icons.Rounded.PlaylistPlay,
-                        title = "Gagal memuat playlist",
-                        body = error ?: "Periksa koneksi internet lalu coba lagi.",
-                        actionLabel = "Coba lagi",
+                        title = stringResource(R.string.a_remote_playlist_load_error),
+                        body = error ?: stringResource(R.string.a_error_connection),
+                        actionLabel = stringResource(R.string.a_action_retry),
                         onAction = { reloadKey += 1 },
                     )
                 }
@@ -229,7 +233,10 @@ private fun TopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.Rounded.ArrowBack, contentDescription = "Kembali")
+            Icon(
+                Icons.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.a_action_back),
+            )
         }
     }
 }
@@ -241,7 +248,7 @@ private fun PlaylistHeader(
 ) {
     val meta = buildList {
         playlist.uploader?.takeIf { it.isNotBlank() }?.let { add(it) }
-        add("${playlist.tracks.size} lagu")
+        add(stringResource(R.string.a_playlist_song_count, playlist.tracks.size))
         if (totalDurationMs > 0L) add(formatDuration(totalDurationMs))
     }.joinToString(" · ")
 
@@ -256,7 +263,7 @@ private fun PlaylistHeader(
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = "PLAYLIST",
+                text = stringResource(R.string.a_media_playlist),
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 2.sp,
                 color = MaterialTheme.colorScheme.primary,

@@ -1,5 +1,6 @@
 package com.dufimep.horizon.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -61,7 +62,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dufimep.horizon.AppContainer
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.remote.ArtistSummary
 import com.dufimep.horizon.data.remote.PlaylistSummary
 import com.dufimep.horizon.ui.components.Artwork
@@ -92,19 +96,19 @@ private val searchSuggestions = listOf(
 )
 
 private data class SearchGenre(
-    val name: String,
+    @StringRes val nameRes: Int,
     val query: String,
     val icon: ImageVector,
     val colors: List<Color>,
 )
 
 private val searchGenres = listOf(
-    SearchGenre("Pop", "Pop Indonesia hits", Icons.Rounded.Favorite, HorizonGradients.Rose),
-    SearchGenre("Chill", "Chill Indonesia", Icons.Rounded.Headphones, HorizonGradients.Mint),
-    SearchGenre("Galau", "Lagu galau Indonesia", Icons.Rounded.MusicNote, HorizonGradients.Violet),
-    SearchGenre("Rock", "Rock Indonesia", Icons.Rounded.Bolt, HorizonGradients.Sunset),
-    SearchGenre("Lo-fi", "Lofi beats", Icons.Rounded.Album, HorizonGradients.Ocean),
-    SearchGenre("Baru", "Lagu baru Indonesia", Icons.Rounded.AutoAwesome, HorizonGradients.Violet),
+    SearchGenre(R.string.a_genre_pop_short, "Pop Indonesia hits", Icons.Rounded.Favorite, HorizonGradients.Rose),
+    SearchGenre(R.string.a_genre_chill_short, "Chill Indonesia", Icons.Rounded.Headphones, HorizonGradients.Mint),
+    SearchGenre(R.string.a_genre_galau_short, "Lagu galau Indonesia", Icons.Rounded.MusicNote, HorizonGradients.Violet),
+    SearchGenre(R.string.a_genre_rock_short, "Rock Indonesia", Icons.Rounded.Bolt, HorizonGradients.Sunset),
+    SearchGenre(R.string.a_genre_lofi_short, "Lofi beats", Icons.Rounded.Album, HorizonGradients.Ocean),
+    SearchGenre(R.string.a_genre_new_short, "Lagu baru Indonesia", Icons.Rounded.AutoAwesome, HorizonGradients.Violet),
 )
 
 @Composable
@@ -155,13 +159,13 @@ fun SearchScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Cari",
+                            text = stringResource(R.string.a_search_title),
                             style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "Temukan lagu, artis, dan album favoritmu",
+                            text = stringResource(R.string.a_search_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -178,7 +182,7 @@ fun SearchScreen(
                             .padding(horizontal = 11.dp, vertical = 6.dp),
                     ) {
                         Text(
-                            text = "ONLINE",
+                            text = stringResource(R.string.a_search_online),
                             style = MaterialTheme.typography.labelSmall,
                             letterSpacing = 1.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -197,7 +201,7 @@ fun SearchScreen(
                         .focusRequester(focusRequester),
                     placeholder = {
                         Text(
-                            text = "Cari lagu, artis, atau album",
+                            text = stringResource(R.string.a_search_hint),
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                         )
                     },
@@ -211,7 +215,10 @@ fun SearchScreen(
                     trailingIcon = {
                         if (state.query.isNotEmpty()) {
                             IconButton(onClick = { viewModel.clear() }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Hapus")
+                                Icon(
+                                    Icons.Rounded.Close,
+                                    contentDescription = stringResource(R.string.a_action_clear),
+                                )
                             }
                         }
                     },
@@ -264,9 +271,9 @@ fun SearchScreen(
                     item {
                         EmptyState(
                             icon = Icons.Rounded.WifiOff,
-                            title = "Gagal mencari",
-                            body = "Periksa koneksi internet lalu coba lagi.",
-                            actionLabel = "Coba lagi",
+                            title = stringResource(R.string.a_search_error_title),
+                            body = stringResource(R.string.a_error_connection),
+                            actionLabel = stringResource(R.string.a_action_retry),
                             onAction = { viewModel.search() },
                         )
                     }
@@ -276,8 +283,8 @@ fun SearchScreen(
                     item {
                         EmptyState(
                             icon = Icons.Rounded.Search,
-                            title = "Tidak ada hasil",
-                            body = "Coba kata kunci lain atau periksa ejaan.",
+                            title = stringResource(R.string.a_search_no_results_title),
+                            body = stringResource(R.string.a_search_no_results_body),
                         )
                     }
                 }
@@ -285,8 +292,11 @@ fun SearchScreen(
                 hasResults -> {
                     item {
                         Text(
-                            text = "${state.songs.size + state.artists.size + state.playlists.size} " +
-                                "HASIL UNTUK “${state.submittedQuery.uppercase()}”",
+                            text = stringResource(
+                                R.string.a_search_results_header,
+                                state.songs.size + state.artists.size + state.playlists.size,
+                                state.submittedQuery.uppercase(),
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             letterSpacing = 1.2.sp,
                             color = MaterialTheme.colorScheme.primary,
@@ -299,8 +309,8 @@ fun SearchScreen(
                     if (state.artists.isNotEmpty()) {
                         item {
                             SectionHeader(
-                                title = "Artis",
-                                subtitle = "Ketuk untuk melihat lagu populer",
+                                title = stringResource(R.string.a_section_artists),
+                                subtitle = stringResource(R.string.a_search_artists_subtitle),
                             )
                             Spacer(Modifier.height(12.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -318,8 +328,8 @@ fun SearchScreen(
                     if (state.playlists.isNotEmpty()) {
                         item {
                             SectionHeader(
-                                title = "Playlist",
-                                subtitle = "Playlist publik dari komunitas",
+                                title = stringResource(R.string.a_section_playlists),
+                                subtitle = stringResource(R.string.a_search_playlists_subtitle),
                             )
                             Spacer(Modifier.height(12.dp))
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -337,8 +347,8 @@ fun SearchScreen(
                     if (state.songs.isNotEmpty()) {
                         item {
                             SectionHeader(
-                                title = "Lagu",
-                                subtitle = "${state.songs.size} hasil",
+                                title = stringResource(R.string.a_section_songs),
+                                subtitle = stringResource(R.string.a_search_songs_count, state.songs.size),
                             )
                             Spacer(Modifier.height(8.dp))
                         }
@@ -375,8 +385,8 @@ fun SearchScreen(
 private fun DiscoverContent(onSearch: (String) -> Unit) {
     Column {
         SectionHeader(
-            title = "Coba cari",
-            subtitle = "Ketuk untuk langsung mencari",
+            title = stringResource(R.string.a_search_try_title),
+            subtitle = stringResource(R.string.a_search_try_subtitle),
         )
         Spacer(Modifier.height(10.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -388,8 +398,8 @@ private fun DiscoverContent(onSearch: (String) -> Unit) {
         Spacer(Modifier.height(24.dp))
 
         SectionHeader(
-            title = "Jelajahi genre",
-            subtitle = "Dari galau sampai fokus kerja",
+            title = stringResource(R.string.a_explore_genres),
+            subtitle = stringResource(R.string.a_search_genre_subtitle),
         )
         Spacer(Modifier.height(12.dp))
 
@@ -467,6 +477,7 @@ private fun SuggestionList(
 
 @Composable
 private fun ArtistCard(artist: ArtistSummary, onClick: () -> Unit) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .width(104.dp)
@@ -492,9 +503,9 @@ private fun ArtistCard(artist: ArtistSummary, onClick: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        formatCompactCount(artist.subscriberCount)?.let { count ->
+        formatCompactCount(artist.subscriberCount, context)?.let { count ->
             Text(
-                text = "$count subscriber",
+                text = stringResource(R.string.a_artist_subscriber_count, count),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -508,9 +519,12 @@ private fun ArtistCard(artist: ArtistSummary, onClick: () -> Unit) {
 
 @Composable
 private fun PlaylistCard(playlist: PlaylistSummary, onClick: () -> Unit) {
+    val context = LocalContext.current
     val meta = listOfNotNull(
         playlist.uploader?.takeIf { it.isNotBlank() },
-        formatCompactCount(playlist.trackCount)?.let { "$it lagu" },
+        formatCompactCount(playlist.trackCount, context)?.let {
+            stringResource(R.string.a_playlist_track_count, it)
+        },
     ).joinToString(" · ")
 
     Column(
@@ -603,7 +617,7 @@ private fun SearchGenreTile(genre: SearchGenre, modifier: Modifier, onClick: () 
             )
             Spacer(Modifier.width(10.dp))
             Text(
-                text = genre.name,
+                text = stringResource(genre.nameRes),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White,
@@ -626,7 +640,7 @@ private fun LoadingHeader() {
         )
         Spacer(Modifier.width(10.dp))
         Text(
-            text = "Mencari…",
+            text = stringResource(R.string.a_search_loading),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

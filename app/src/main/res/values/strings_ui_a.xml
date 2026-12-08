@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigation -->
+    <string name="a_nav_home">Beranda</string>
+    <string name="a_nav_search">Cari</string>
+    <string name="a_nav_library">Koleksi</string>
+    <string name="a_nav_settings">Pengaturan</string>
+
+    <!-- Common actions -->
+    <string name="a_action_search">Cari</string>
+    <string name="a_action_clear">Hapus</string>
+    <string name="a_action_delete">Hapus</string>
+    <string name="a_action_delete_all">Hapus semua</string>
+    <string name="a_action_cancel">Batal</string>
+    <string name="a_action_create">Buat</string>
+    <string name="a_action_save">Simpan</string>
+    <string name="a_action_rename">Ubah nama</string>
+    <string name="a_action_delete_playlist">Hapus playlist</string>
+    <string name="a_action_play">Putar</string>
+    <string name="a_action_pause">Jeda</string>
+    <string name="a_action_next">Berikutnya</string>
+    <string name="a_action_resume">Lanjutkan</string>
+    <string name="a_action_retry">Coba lagi</string>
+    <string name="a_action_back">Kembali</string>
+    <string name="a_action_close">Tutup</string>
+    <string name="a_action_play_all">Putar semua</string>
+    <string name="a_action_find_music">Cari musik</string>
+    <string name="a_action_play_track">Putar %1$s</string>
+    <string name="a_error_connection">Periksa koneksi internet lalu coba lagi.</string>
+
+    <!-- Shared sections -->
+    <string name="a_section_artists">Artis</string>
+    <string name="a_section_playlists">Playlist</string>
+    <string name="a_section_songs">Lagu</string>
+    <string name="a_explore_genres">Jelajahi genre</string>
+    <string name="a_no_songs">Belum ada lagu</string>
+    <string name="a_playlist_song_count">%1$d lagu</string>
+    <string name="a_playlist_track_count">%1$s lagu</string>
+    <string name="a_artist_subscriber_count">%1$s subscriber</string>
+    <string name="a_media_playlist">PLAYLIST</string>
+    <string name="a_media_artist">ARTIS</string>
+
+    <!-- Home -->
+    <string name="a_home_welcome_kicker">SELAMAT DATANG</string>
+    <string name="a_home_title">Mau dengar apa\nhari ini?</string>
+    <string name="a_home_subtitle">Streaming musik tanpa iklan, tanpa ribet.</string>
+    <string name="a_home_for_you">Untukmu</string>
+    <string name="a_home_curating">Menyusun pilihan dari lagu yang kamu putar</string>
+    <string name="a_home_refresh">Segarkan</string>
+    <string name="a_home_genre_subtitle">Pilih suasana, biar Horizon yang cari</string>
+    <string name="a_home_recently_played">Baru diputar</string>
+    <string name="a_home_history_empty">Riwayat sesi ini akan muncul di sini</string>
+    <string name="a_home_history_count">%1$d lagu di sesi ini</string>
+    <string name="a_home_version">Horizon v%1$s</string>
+    <string name="a_home_tagline">musik, tanpa bising</string>
+    <string name="a_home_total_session">Total sesi %1$s</string>
+    <string name="a_home_continue_kicker">LANJUTKAN</string>
+    <string name="a_home_play_again">Putar lagi</string>
+    <string name="a_home_start_title">Mulai perjalananmu</string>
+    <string name="a_home_start_body">Cari satu lagu, lalu Horizon akan mengingat sisanya.</string>
+    <string name="a_home_start_cta">Cari musik  →</string>
+    <string name="a_home_empty_title">Belum ada yang diputar</string>
+    <string name="a_home_empty_body">Lagu yang kamu putar akan muncul di sini.</string>
+    <string name="a_home_playing_badge">DIPUTAR</string>
+
+    <!-- Genres -->
+    <string name="a_genre_pop">Pop Indonesia</string>
+    <string name="a_genre_pop_sub">Hits lokal</string>
+    <string name="a_genre_chill">Chill</string>
+    <string name="a_genre_chill_sub">Santai &amp; fokus</string>
+    <string name="a_genre_galau">Galau</string>
+    <string name="a_genre_galau_sub">Mood hujan</string>
+    <string name="a_genre_rock">Rock</string>
+    <string name="a_genre_rock_sub">Tenaga penuh</string>
+    <string name="a_genre_lofi">Lo-fi</string>
+    <string name="a_genre_lofi_sub">Belajar &amp; kerja</string>
+    <string name="a_genre_new">Baru</string>
+    <string name="a_genre_new_sub">Rilisan segar</string>
+    <string name="a_genre_pop_short">Pop</string>
+    <string name="a_genre_chill_short">Chill</string>
+    <string name="a_genre_galau_short">Galau</string>
+    <string name="a_genre_rock_short">Rock</string>
+    <string name="a_genre_lofi_short">Lo-fi</string>
+    <string name="a_genre_new_short">Baru</string>
+
+    <!-- Search -->
+    <string name="a_search_title">Cari</string>
+    <string name="a_search_subtitle">Temukan lagu, artis, dan album favoritmu</string>
+    <string name="a_search_online">ONLINE</string>
+    <string name="a_search_hint">Cari lagu, artis, atau album</string>
+    <string name="a_search_error_title">Gagal mencari</string>
+    <string name="a_search_no_results_title">Tidak ada hasil</string>
+    <string name="a_search_no_results_body">Coba kata kunci lain atau periksa ejaan.</string>
+    <string name="a_search_results_header">%1$d HASIL UNTUK “%2$s”</string>
+    <string name="a_search_artists_subtitle">Ketuk untuk melihat lagu populer</string>
+    <string name="a_search_playlists_subtitle">Playlist publik dari komunitas</string>
+    <string name="a_search_songs_count">%1$d hasil</string>
+    <string name="a_search_try_title">Coba cari</string>
+    <string name="a_search_try_subtitle">Ketuk untuk langsung mencari</string>
+    <string name="a_search_genre_subtitle">Dari galau sampai fokus kerja</string>
+    <string name="a_search_loading">Mencari…</string>
+
+    <!-- Library -->
+    <string name="a_library_title">Koleksi</string>
+    <string name="a_library_subtitle">Favorit, playlist, riwayat, dan unduhanmu tersimpan di sini.</string>
+    <string name="a_tab_favorites">Favorit</string>
+    <string name="a_tab_playlists">Playlist</string>
+    <string name="a_tab_history">Riwayat</string>
+    <string name="a_tab_downloads">Unduhan</string>
+    <string name="a_library_search_favorites">Cari favorit</string>
+    <string name="a_library_search_playlists">Cari playlist</string>
+    <string name="a_library_search_history">Cari di riwayat</string>
+    <string name="a_library_search_downloads">Cari unduhan</string>
+    <string name="a_library_clear_search">Hapus pencarian</string>
+    <string name="a_library_sort">Urutkan</string>
+    <string name="a_sort_recent">Terbaru</string>
+    <string name="a_sort_title">Judul A–Z</string>
+    <string name="a_sort_artist">Artis A–Z</string>
+    <string name="a_sort_largest">Ukuran terbesar</string>
+    <string name="a_library_no_results_title">Tidak ditemukan</string>
+    <string name="a_library_no_results_body">Tidak ada hasil untuk \"%1$s\". Coba kata kunci lain.</string>
+    <string name="a_library_favorites_empty_subtitle">Belum ada lagu favorit</string>
+    <string name="a_library_favorites_count">%1$d lagu tersimpan</string>
+    <string name="a_library_favorites_empty_title">Belum ada favorit</string>
+    <string name="a_library_favorites_empty_body">Ketuk ikon hati di pemutar atau di daftar lagu untuk menyimpannya di sini.</string>
+    <string name="a_library_playlists_empty_subtitle">Susun lagu sesuai suasana</string>
+    <string name="a_library_playlists_count">%1$d playlist</string>
+    <string name="a_library_playlists_empty_title">Belum ada playlist</string>
+    <string name="a_library_playlists_empty_body">Buat playlist untuk mengelompokkan lagu favoritmu, lalu tambahkan dari pemutar.</string>
+    <string name="a_library_history_empty_subtitle">Belum ada lagu yang diputar</string>
+    <string name="a_library_history_count">%1$d lagu terakhir</string>
+    <string name="a_library_history_empty_title">Riwayat masih kosong</string>
+    <string name="a_library_history_empty_body">Lagu yang kamu putar akan tersimpan di sini, bahkan setelah aplikasi ditutup.</string>
+    <string name="a_library_downloads_search_count">%1$d hasil · %2$s</string>
+    <string name="a_library_downloads_empty_subtitle">Belum ada lagu offline</string>
+    <string name="a_library_downloads_count">%1$d lagu · %2$s</string>
+    <string name="a_library_downloads_queue_paused">%1$d lagu menunggu · unduhan dijeda</string>
+    <string name="a_library_downloads_queue">%1$d lagu menunggu di antrean</string>
+    <string name="a_library_downloads_failed">Gagal diunduh</string>
+    <string name="a_library_downloads_empty_title">Belum ada unduhan</string>
+    <string name="a_library_downloads_empty_body">Ketuk ikon unduh di pemutar untuk menyimpan lagu dan memutarnya tanpa internet.</string>
+    <string name="a_library_downloading">Mengunduh</string>
+    <string name="a_library_downloads_remaining">sisa %1$s</string>
+    <string name="a_library_summary_kicker">KOLEKSI PRIBADI</string>
+    <string name="a_library_summary_cta">Cari lagu untuk menambah koleksi</string>
+    <string name="a_playlist_create_title">Buat playlist</string>
+    <string name="a_playlist_rename_title">Ubah nama playlist</string>
+    <string name="a_playlist_delete_title">Hapus playlist?</string>
+    <string name="a_playlist_delete_body">\"%1$s\" akan dihapus. Lagu di dalamnya tidak dihapus dari favorit.</string>
+    <string name="a_playlist_delete_body_keep">\"%1$s\" akan dihapus. Lagu di dalamnya tetap ada di favorit dan riwayat.</string>
+    <string name="a_history_clear_title">Hapus riwayat?</string>
+    <string name="a_history_clear_body">Riwayat pendengaran akan dikosongkan. Favorit dan playlist tetap aman.</string>
+    <string name="a_downloads_clear_title">Hapus semua unduhan?</string>
+    <string name="a_downloads_clear_body">Semua lagu offline akan dihapus dari perangkat. Favorit dan playlist tetap aman.</string>
+    <string name="a_download_remove">Hapus unduhan</string>
+    <string name="a_download_cancel">Batalkan unduhan</string>
+    <string name="a_playlist_options">Opsi playlist</string>
+    <string name="a_playlist_name_label">Nama playlist</string>
+    <string name="a_playlist_remove_track">Hapus dari playlist</string>
+    <string name="a_favorite_remove">Hapus dari favorit</string>
+    <string name="a_favorite_add">Tambah ke favorit</string>
+
+    <!-- Playlist detail -->
+    <string name="a_playlist_not_found">Playlist tidak ditemukan.</string>
+    <string name="a_playlist_songs_meta">%1$d lagu · %2$s</string>
+    <string name="a_playlist_add_hint">Tambahkan dari pemutar</string>
+    <string name="a_playlist_empty_title">Playlist masih kosong</string>
+    <string name="a_playlist_empty_body">Buka sebuah lagu di pemutar, lalu ketuk ikon playlist untuk menambahkannya ke sini.</string>
+
+    <!-- Artist -->
+    <string name="a_artist_load_error">Gagal memuat artis</string>
+    <string name="a_artist_popular_songs">Lagu populer</string>
+    <string name="a_artist_empty_body">Artis ini belum memiliki lagu yang bisa diputar.</string>
+
+    <!-- Remote playlist -->
+    <string name="a_remote_playlist_load_error">Gagal memuat playlist</string>
+    <string name="a_remote_playlist_saved_message">Playlist disimpan ke koleksi</string>
+    <string name="a_remote_playlist_saved">Tersimpan di koleksi</string>
+    <string name="a_remote_playlist_empty_title">Playlist kosong</string>
+    <string name="a_remote_playlist_empty_body">Playlist ini belum memiliki lagu yang bisa diputar.</string>
+</resources>

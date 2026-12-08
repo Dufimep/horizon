@@ -27,8 +27,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.dufimep.horizon.R
 import com.dufimep.horizon.playback.PlayerUiState
 
 @Composable
@@ -111,14 +113,18 @@ fun MiniPlayer(
                 IconButton(onClick = onToggle) {
                     Icon(
                         imageVector = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = if (state.isPlaying) "Jeda" else "Putar",
+                        contentDescription = if (state.isPlaying) {
+                            stringResource(R.string.a_action_pause)
+                        } else {
+                            stringResource(R.string.a_action_play)
+                        },
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
                 IconButton(onClick = onNext) {
                     Icon(
                         imageVector = Icons.Rounded.SkipNext,
-                        contentDescription = "Berikutnya",
+                        contentDescription = stringResource(R.string.a_action_next),
                     )
                 }
             }

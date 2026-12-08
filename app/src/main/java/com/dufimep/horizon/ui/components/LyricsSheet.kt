@@ -58,11 +58,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.Track
 import com.dufimep.horizon.data.lyrics.LyricLine
 import com.dufimep.horizon.data.lyrics.Lyrics
@@ -105,7 +107,12 @@ fun LyricsSheet(
             add(lyrics.source)
             lyrics.languageLabel?.let(::add)
             if (lyrics.machineTranslated) {
-                add("diterjemahkan ke ${translationLanguage.label}")
+                add(
+                    stringResource(
+                        R.string.b_lyrics_translated_to,
+                        translationLanguage.label,
+                    ),
+                )
             }
         }.joinToString(" · ")
     }
@@ -163,7 +170,7 @@ fun LyricsSheet(
                 Spacer(Modifier.width(10.dp))
                 SheetCircleButton(
                     icon = Icons.Rounded.Close,
-                    description = "Tutup lirik",
+                    description = stringResource(R.string.b_lyrics_close),
                     onClick = onClose,
                 )
             }
@@ -172,7 +179,7 @@ fun LyricsSheet(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Lirik",
+                    text = stringResource(R.string.b_lyrics_title),
                     style = MaterialTheme.typography.headlineMedium,
                     color = SheetInk,
                 )
@@ -183,7 +190,7 @@ fun LyricsSheet(
                 Spacer(Modifier.weight(1f))
                 if (state is LyricsUiState.Ready && state.lyrics.synced) {
                     Text(
-                        text = "Ketuk untuk lompat",
+                        text = stringResource(R.string.b_lyrics_tap_to_jump),
                         style = MaterialTheme.typography.labelSmall,
                         color = SheetMuted.copy(alpha = 0.6f),
                     )
@@ -242,7 +249,7 @@ fun LyricsSheet(
 
             if (readyLyrics?.translationFailed == true) {
                 Text(
-                    text = "Terjemahan belum tersedia. Ketuk coba lagi nanti.",
+                    text = stringResource(R.string.b_lyrics_translation_unavailable),
                     style = MaterialTheme.typography.labelSmall,
                     color = SheetMuted.copy(alpha = 0.75f),
                     modifier = Modifier
@@ -253,8 +260,9 @@ fun LyricsSheet(
 
             Text(
                 text = when {
-                    readyLyrics != null -> "Sumber lirik: ${readyLyrics.source} · Horizon"
-                    else -> "Horizon · lirik komunitas"
+                    readyLyrics != null ->
+                        stringResource(R.string.b_lyrics_source, readyLyrics.source)
+                    else -> stringResource(R.string.b_lyrics_community)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 0.sp,
@@ -329,7 +337,7 @@ private fun SyncBadge() {
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = "TERSINKRON",
+            text = stringResource(R.string.b_lyrics_synced_badge),
             style = MaterialTheme.typography.labelSmall,
             letterSpacing = 1.sp,
             color = MaterialTheme.colorScheme.primary,
@@ -575,7 +583,7 @@ private fun LyricsSkeleton() {
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Mencari lirik…",
+                text = stringResource(R.string.b_lyrics_loading),
                 style = MaterialTheme.typography.bodySmall,
                 color = SheetMuted.copy(alpha = 0.75f),
             )
@@ -621,7 +629,7 @@ private fun LyricsUnavailable(
             }
             Spacer(Modifier.height(18.dp))
             Text(
-                text = "Lirik belum tersedia",
+                text = stringResource(R.string.b_lyrics_unavailable),
                 style = MaterialTheme.typography.titleMedium,
                 color = SheetInk,
             )
@@ -641,7 +649,7 @@ private fun LyricsUnavailable(
                     modifier = Modifier.size(17.dp),
                 )
                 Spacer(Modifier.width(7.dp))
-                Text("Coba lagi")
+                Text(stringResource(R.string.b_retry))
             }
         }
     }
@@ -707,7 +715,7 @@ private fun LyricsTransport(
         ) {
             TransportIconButton(
                 icon = Icons.Rounded.SkipPrevious,
-                description = "Sebelumnya",
+                description = stringResource(R.string.b_player_previous),
                 enabled = hasPrevious,
                 onClick = onPrevious,
             )
@@ -718,7 +726,7 @@ private fun LyricsTransport(
             )
             TransportIconButton(
                 icon = Icons.Rounded.SkipNext,
-                description = "Berikutnya",
+                description = stringResource(R.string.b_player_next),
                 enabled = hasNext,
                 onClick = onNext,
             )
@@ -772,7 +780,9 @@ private fun PlayToggleButton(
         } else {
             Icon(
                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (isPlaying) "Jeda" else "Putar",
+                contentDescription = stringResource(
+                    if (isPlaying) R.string.b_player_pause else R.string.b_player_play,
+                ),
                 tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(31.dp),
             )

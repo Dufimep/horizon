@@ -34,9 +34,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.Track
 import com.dufimep.horizon.data.remote.ArtistDetail
 import com.dufimep.horizon.data.remote.YouTubeMusicSource
@@ -60,13 +63,14 @@ fun ArtistScreen(
     var isLoading by remember(channelUrl) { mutableStateOf(true) }
     var error by remember(channelUrl) { mutableStateOf<String?>(null) }
     var reloadKey by remember(channelUrl) { mutableStateOf(0) }
+    val context = LocalContext.current
 
     LaunchedEffect(channelUrl, reloadKey) {
         isLoading = true
         error = null
         runCatching { musicSource.artistDetail(channelUrl) }
             .onSuccess { detail = it }
-            .onFailure { error = it.message ?: "Gagal memuat artis" }
+            .onFailure { error = it.message ?: context.getString(R.string.a_artist_load_error) }
         isLoading = false
     }
 
@@ -107,15 +111,15 @@ fun ArtistScreen(
                                 modifier = Modifier.size(20.dp),
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Putar semua")
+                            Text(stringResource(R.string.a_action_play_all))
                         }
                         Spacer(Modifier.height(26.dp))
                         SectionHeader(
-                            title = "Lagu populer",
+                            title = stringResource(R.string.a_artist_popular_songs),
                             subtitle = if (artist.tracks.isEmpty()) {
-                                "Belum ada lagu"
+                                stringResource(R.string.a_no_songs)
                             } else {
-                                "${artist.tracks.size} lagu"
+                                stringResource(R.string.a_playlist_song_count, artist.tracks.size)
                             },
                         )
                         Spacer(Modifier.height(8.dp))
@@ -125,8 +129,8 @@ fun ArtistScreen(
                         item {
                             EmptyState(
                                 icon = Icons.Rounded.Person,
-                                title = "Belum ada lagu",
-                                body = "Artis ini belum memiliki lagu yang bisa diputar.",
+                                title = stringResource(R.string.a_no_songs),
+                                body = stringResource(R.string.a_artist_empty_body),
                             )
                         }
                     } else {
@@ -167,9 +171,9 @@ fun ArtistScreen(
                     TopBar(onBack = onBack)
                     EmptyState(
                         icon = Icons.Rounded.Person,
-                        title = "Gagal memuat artis",
-                        body = error ?: "Periksa koneksi internet lalu coba lagi.",
-                        actionLabel = "Coba lagi",
+                        title = stringResource(R.string.a_artist_load_error),
+                        body = error ?: stringResource(R.string.a_error_connection),
+                        actionLabel = stringResource(R.string.a_action_retry),
                         onAction = { reloadKey += 1 },
                     )
                 }
@@ -185,16 +189,24 @@ private fun TopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.Rounded.ArrowBack, contentDescription = "Kembali")
+            Icon(
+                Icons.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.a_action_back),
+            )
         }
     }
 }
 
 @Composable
 private fun ArtistHeader(artist: ArtistDetail) {
+    val context = LocalContext.current
     val meta = buildList {
-        formatCompactCount(artist.subscriberCount)?.let { add("$it subscriber") }
-        if (artist.tracks.isNotEmpty()) add("${artist.tracks.size} lagu")
+        formatCompactCount(artist.subscriberCount, context)?.let {
+            add(stringResource(R.string.a_artist_subscriber_count, it))
+        }
+        if (artist.tracks.isNotEmpty()) {
+            add(stringResource(R.string.a_playlist_song_count, artist.tracks.size))
+        }
     }.joinToString(" · ")
 
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -208,7 +220,7 @@ private fun ArtistHeader(artist: ArtistDetail) {
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = "ARTIS",
+                text = stringResource(R.string.a_media_artist),
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 2.sp,
                 color = MaterialTheme.colorScheme.primary,

@@ -46,10 +46,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Track
 import com.dufimep.horizon.ui.components.AuroraBackground
@@ -95,11 +97,14 @@ fun PlaylistDetailScreen(
                     .padding(24.dp),
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.Rounded.ArrowBack, contentDescription = "Kembali")
+                    Icon(
+                        Icons.Rounded.ArrowBack,
+                        contentDescription = stringResource(R.string.a_action_back),
+                    )
                 }
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "Playlist tidak ditemukan.",
+                        text = stringResource(R.string.a_playlist_not_found),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -120,19 +125,25 @@ fun PlaylistDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Kembali")
+                        Icon(
+                            Icons.Rounded.ArrowBack,
+                            contentDescription = stringResource(R.string.a_action_back),
+                        )
                     }
                     Spacer(Modifier.weight(1f))
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(Icons.Rounded.MoreVert, contentDescription = "Opsi playlist")
+                            Icon(
+                                Icons.Rounded.MoreVert,
+                                contentDescription = stringResource(R.string.a_playlist_options),
+                            )
                         }
                         DropdownMenu(
                             expanded = menuOpen,
                             onDismissRequest = { menuOpen = false },
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Ubah nama") },
+                                text = { Text(stringResource(R.string.a_action_rename)) },
                                 leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                                 onClick = {
                                     menuOpen = false
@@ -140,7 +151,7 @@ fun PlaylistDetailScreen(
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Hapus playlist") },
+                                text = { Text(stringResource(R.string.a_action_delete_playlist)) },
                                 leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
                                 onClick = {
                                     menuOpen = false
@@ -171,7 +182,7 @@ fun PlaylistDetailScreen(
                     Spacer(Modifier.width(18.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "PLAYLIST",
+                            text = stringResource(R.string.a_media_playlist),
                             style = MaterialTheme.typography.labelSmall,
                             letterSpacing = 2.sp,
                             color = MaterialTheme.colorScheme.primary,
@@ -187,10 +198,13 @@ fun PlaylistDetailScreen(
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = if (playlist.tracks.isEmpty()) {
-                                "Belum ada lagu"
+                                stringResource(R.string.a_no_songs)
                             } else {
-                                "${playlist.tracks.size} lagu · " +
-                                    formatDuration(playlist.tracks.sumOf { it.durationMs })
+                                stringResource(
+                                    R.string.a_playlist_songs_meta,
+                                    playlist.tracks.size,
+                                    formatDuration(playlist.tracks.sumOf { it.durationMs }),
+                                )
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -212,17 +226,17 @@ fun PlaylistDetailScreen(
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Putar semua")
+                    Text(stringResource(R.string.a_action_play_all))
                 }
 
                 Spacer(Modifier.height(26.dp))
 
                 SectionHeader(
-                    title = "Lagu",
+                    title = stringResource(R.string.a_section_songs),
                     subtitle = if (playlist.tracks.isEmpty()) {
-                        "Tambahkan dari pemutar"
+                        stringResource(R.string.a_playlist_add_hint)
                     } else {
-                        "${playlist.tracks.size} lagu"
+                        stringResource(R.string.a_playlist_song_count, playlist.tracks.size)
                     },
                 )
                 Spacer(Modifier.height(8.dp))
@@ -232,8 +246,8 @@ fun PlaylistDetailScreen(
                 item {
                     EmptyState(
                         icon = Icons.Rounded.PlaylistPlay,
-                        title = "Playlist masih kosong",
-                        body = "Buka sebuah lagu di pemutar, lalu ketuk ikon playlist untuk menambahkannya ke sini.",
+                        title = stringResource(R.string.a_playlist_empty_title),
+                        body = stringResource(R.string.a_playlist_empty_body),
                     )
                 }
             } else {
@@ -258,7 +272,7 @@ fun PlaylistDetailScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.RemoveCircleOutline,
-                                    contentDescription = "Hapus dari playlist",
+                                    contentDescription = stringResource(R.string.a_playlist_remove_track),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -276,9 +290,9 @@ fun PlaylistDetailScreen(
 
     if (renaming && playlist != null) {
         PlaylistNameDialog(
-            title = "Ubah nama playlist",
+            title = stringResource(R.string.a_playlist_rename_title),
             initial = playlist.name,
-            confirmLabel = "Simpan",
+            confirmLabel = stringResource(R.string.a_action_save),
             onDismiss = { renaming = false },
             onConfirm = { name ->
                 renaming = false
@@ -290,8 +304,15 @@ fun PlaylistDetailScreen(
     if (deleting && playlist != null) {
         AlertDialog(
             onDismissRequest = { deleting = false },
-            title = { Text("Hapus playlist?") },
-            text = { Text("\"${playlist.name}\" akan dihapus. Lagu di dalamnya tetap ada di favorit dan riwayat.") },
+            title = { Text(stringResource(R.string.a_playlist_delete_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.a_playlist_delete_body_keep,
+                        playlist.name,
+                    ),
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -300,12 +321,15 @@ fun PlaylistDetailScreen(
                         onBack()
                     },
                 ) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        text = stringResource(R.string.a_action_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deleting = false }) {
-                    Text("Batal")
+                    Text(stringResource(R.string.a_action_cancel))
                 }
             },
         )

@@ -1,5 +1,6 @@
 package com.dufimep.horizon.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -51,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,20 +73,20 @@ import com.dufimep.horizon.ui.util.formatDuration
 import com.dufimep.horizon.ui.viewmodel.HomeViewModel
 
 private data class Genre(
-    val title: String,
-    val subtitle: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
     val query: String,
     val icon: ImageVector,
     val colors: List<Color>,
 )
 
 private val genres = listOf(
-    Genre("Pop Indonesia", "Hits lokal", "Pop Indonesia hits", Icons.Rounded.Favorite, HorizonGradients.Rose),
-    Genre("Chill", "Santai & fokus", "Chill Indonesia", Icons.Rounded.Headphones, HorizonGradients.Mint),
-    Genre("Galau", "Mood hujan", "Lagu galau Indonesia", Icons.Rounded.MusicNote, HorizonGradients.Violet),
-    Genre("Rock", "Tenaga penuh", "Rock Indonesia", Icons.Rounded.Bolt, HorizonGradients.Sunset),
-    Genre("Lo-fi", "Belajar & kerja", "Lofi beats", Icons.Rounded.Album, HorizonGradients.Ocean),
-    Genre("Baru", "Rilisan segar", "Lagu baru Indonesia", Icons.Rounded.AutoAwesome, HorizonGradients.Violet),
+    Genre(R.string.a_genre_pop, R.string.a_genre_pop_sub, "Pop Indonesia hits", Icons.Rounded.Favorite, HorizonGradients.Rose),
+    Genre(R.string.a_genre_chill, R.string.a_genre_chill_sub, "Chill Indonesia", Icons.Rounded.Headphones, HorizonGradients.Mint),
+    Genre(R.string.a_genre_galau, R.string.a_genre_galau_sub, "Lagu galau Indonesia", Icons.Rounded.MusicNote, HorizonGradients.Violet),
+    Genre(R.string.a_genre_rock, R.string.a_genre_rock_sub, "Rock Indonesia", Icons.Rounded.Bolt, HorizonGradients.Sunset),
+    Genre(R.string.a_genre_lofi, R.string.a_genre_lofi_sub, "Lofi beats", Icons.Rounded.Album, HorizonGradients.Ocean),
+    Genre(R.string.a_genre_new, R.string.a_genre_new_sub, "Lagu baru Indonesia", Icons.Rounded.AutoAwesome, HorizonGradients.Violet),
 )
 
 private val quickSearches = listOf("Tulus", "Bernadya", "NIKI", "Hindia", "Coldplay")
@@ -130,20 +132,20 @@ fun HomeScreen(
             item {
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    text = "SELAMAT DATANG",
+                    text = stringResource(R.string.a_home_welcome_kicker),
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 1.6.sp,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "Mau dengar apa\nhari ini?",
+                    text = stringResource(R.string.a_home_title),
                     style = MaterialTheme.typography.displaySmall,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Streaming musik tanpa iklan, tanpa ribet.",
+                    text = stringResource(R.string.a_home_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -176,13 +178,17 @@ fun HomeScreen(
                 item {
                     Spacer(Modifier.height(28.dp))
                     SectionHeader(
-                        title = "Untukmu",
+                        title = stringResource(R.string.a_home_for_you),
                         subtitle = if (recommendations.isLoading) {
-                            "Menyusun pilihan dari lagu yang kamu putar"
+                            stringResource(R.string.a_home_curating)
                         } else {
                             recommendations.reason
                         },
-                        actionLabel = if (recommendations.isLoading) null else "Segarkan",
+                        actionLabel = if (recommendations.isLoading) {
+                            null
+                        } else {
+                            stringResource(R.string.a_home_refresh)
+                        },
                         onAction = if (recommendations.isLoading) {
                             null
                         } else {
@@ -205,8 +211,8 @@ fun HomeScreen(
             item {
                 Spacer(Modifier.height(28.dp))
                 SectionHeader(
-                    title = "Jelajahi genre",
-                    subtitle = "Pilih suasana, biar Horizon yang cari",
+                    title = stringResource(R.string.a_explore_genres),
+                    subtitle = stringResource(R.string.a_home_genre_subtitle),
                 )
                 Spacer(Modifier.height(12.dp))
                 GenreGrid(onGenreClick = { onOpenSearch(it) })
@@ -215,11 +221,11 @@ fun HomeScreen(
             item {
                 Spacer(Modifier.height(28.dp))
                 SectionHeader(
-                    title = "Baru diputar",
+                    title = stringResource(R.string.a_home_recently_played),
                     subtitle = if (history.isEmpty()) {
-                        "Riwayat sesi ini akan muncul di sini"
+                        stringResource(R.string.a_home_history_empty)
                     } else {
-                        "${history.size} lagu di sesi ini"
+                        stringResource(R.string.a_home_history_count, history.size)
                     },
                 )
                 Spacer(Modifier.height(8.dp))
@@ -246,14 +252,17 @@ fun HomeScreen(
             item {
                 Spacer(Modifier.height(26.dp))
                 Text(
-                    text = "Horizon v${BuildConfig.VERSION_NAME}",
+                    text = stringResource(R.string.a_home_version, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
                 if (history.isNotEmpty()) {
                     Spacer(Modifier.height(5.dp))
                     Text(
-                        text = "Total sesi ${formatDuration(history.sumOf { it.durationMs })}",
+                        text = stringResource(
+                            R.string.a_home_total_session,
+                            formatDuration(history.sumOf { it.durationMs }),
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
                     )
@@ -300,7 +309,7 @@ private fun HomeHeader(onSearch: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                text = "music, without noise",
+                text = stringResource(R.string.a_home_tagline),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             )
@@ -323,7 +332,7 @@ private fun HomeHeader(onSearch: () -> Unit) {
         ) {
             Icon(
                 imageVector = Icons.Rounded.Search,
-                contentDescription = "Cari",
+                contentDescription = stringResource(R.string.a_action_search),
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(21.dp),
             )
@@ -352,7 +361,7 @@ private fun SearchBar(onClick: () -> Unit) {
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            text = "Cari lagu, artis, atau album",
+            text = stringResource(R.string.a_search_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
@@ -366,7 +375,7 @@ private fun SearchBar(onClick: () -> Unit) {
                 .padding(horizontal = 13.dp, vertical = 6.dp),
         ) {
             Text(
-                text = "Cari",
+                text = stringResource(R.string.a_action_search),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onPrimary,
             )
@@ -433,7 +442,7 @@ private fun ContinueCard(track: Track, onClick: () -> Unit) {
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "LANJUTKAN",
+                        text = stringResource(R.string.a_home_continue_kicker),
                         style = MaterialTheme.typography.labelSmall,
                         letterSpacing = 1.6.sp,
                         color = Color.White.copy(alpha = 0.85f),
@@ -474,7 +483,7 @@ private fun ContinueCard(track: Track, onClick: () -> Unit) {
                     }
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Putar lagi",
+                        text = stringResource(R.string.a_home_play_again),
                         style = MaterialTheme.typography.labelLarge,
                         color = Color.White,
                     )
@@ -536,19 +545,19 @@ private fun StartCard(onClick: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "Mulai perjalananmu",
+                text = stringResource(R.string.a_home_start_title),
                 style = MaterialTheme.typography.headlineSmall,
                 color = Color.White,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Cari satu lagu, lalu Horizon akan mengingat sisanya.",
+                text = stringResource(R.string.a_home_start_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.8f),
             )
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "Cari musik  →",
+                text = stringResource(R.string.a_home_start_cta),
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.White,
             )
@@ -623,14 +632,14 @@ private fun GenreTile(genre: Genre, modifier: Modifier, onClick: () -> Unit) {
             }
             Spacer(Modifier.weight(1f))
             Text(
-                text = genre.title,
+                text = stringResource(genre.titleRes),
                 style = MaterialTheme.typography.titleSmall,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = genre.subtitle,
+                text = stringResource(genre.subtitleRes),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White.copy(alpha = 0.72f),
                 maxLines = 1,
@@ -669,12 +678,12 @@ private fun EmptyHistoryCard(onOpenSearch: () -> Unit) {    val shape = RoundedC
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = "Belum ada yang diputar",
+                text = stringResource(R.string.a_home_empty_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "Lagu yang kamu putar akan muncul di sini.",
+                text = stringResource(R.string.a_home_empty_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -742,7 +751,7 @@ private fun RecommendationCard(
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        text = "DIPUTAR",
+                        text = stringResource(R.string.a_home_playing_badge),
                         style = MaterialTheme.typography.labelSmall,
                         letterSpacing = 0.6.sp,
                         color = Color.White,
@@ -761,7 +770,7 @@ private fun RecommendationCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = "Putar ${track.title}",
+                        contentDescription = stringResource(R.string.a_action_play_track, track.title),
                         tint = Color.White,
                         modifier = Modifier.size(19.dp),
                     )

@@ -1,6 +1,7 @@
 package com.dufimep.horizon.ui
 
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -40,6 +42,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.dufimep.horizon.AppContainer
+import com.dufimep.horizon.R
 import com.dufimep.horizon.ui.components.MiniPlayer
 import com.dufimep.horizon.ui.screens.ArtistScreen
 import com.dufimep.horizon.ui.screens.HomeScreen
@@ -75,15 +78,15 @@ object Routes {
 
 private data class NavItem(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
 )
 
 private val navItems = listOf(
-    NavItem(Routes.HOME, "Beranda", Icons.Rounded.Home),
-    NavItem(Routes.SEARCH, "Cari", Icons.Rounded.Search),
-    NavItem(Routes.LIBRARY, "Koleksi", Icons.Rounded.LibraryMusic),
-    NavItem(Routes.SETTINGS, "Pengaturan", Icons.Rounded.Settings),
+    NavItem(Routes.HOME, R.string.a_nav_home, Icons.Rounded.Home),
+    NavItem(Routes.SEARCH, R.string.a_nav_search, Icons.Rounded.Search),
+    NavItem(Routes.LIBRARY, R.string.a_nav_library, Icons.Rounded.LibraryMusic),
+    NavItem(Routes.SETTINGS, R.string.a_nav_settings, Icons.Rounded.Settings),
 )
 
 @Composable
@@ -133,6 +136,7 @@ fun HorizonRoot(container: AppContainer) {
                     ) {
                         navItems.forEach { item ->
                             val selected = currentRoute == item.route
+                            val label = stringResource(item.labelRes)
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = {
@@ -147,10 +151,10 @@ fun HorizonRoot(container: AppContainer) {
                                 icon = {
                                     Icon(
                                         imageVector = item.icon,
-                                        contentDescription = item.label,
+                                        contentDescription = label,
                                     )
                                 },
-                                label = { Text(item.label) },
+                                label = { Text(label) },
                             )
                         }
                     }

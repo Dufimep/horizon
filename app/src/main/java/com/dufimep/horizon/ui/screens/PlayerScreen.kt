@@ -84,6 +84,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -91,6 +92,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Track
@@ -188,7 +190,7 @@ fun PlayerScreen(
         lyricsState = when (val result = lyricsRepository.load(current, lyricsLanguage)) {
             is LyricsResult.Found -> LyricsUiState.Ready(result.lyrics)
             LyricsResult.NotFound -> LyricsUiState.Unavailable(
-                "Lirik untuk lagu ini belum ada di database.",
+                context.getString(R.string.b_player_lyrics_missing_db),
             )
             is LyricsResult.Error -> LyricsUiState.Unavailable(result.message)
         }
@@ -235,11 +237,17 @@ fun PlayerScreen(
             putExtra(Intent.EXTRA_SUBJECT, track.title)
             putExtra(
                 Intent.EXTRA_TEXT,
-                "${track.title} — ${track.artist}\n$link\n\nDiputar lewat Horizon",
+                "${track.title} — ${track.artist}\n$link\n\n" +
+                    context.getString(R.string.b_player_share_footer),
             )
         }
         runCatching {
-            context.startActivity(Intent.createChooser(intent, "Bagikan lagu"))
+            context.startActivity(
+                Intent.createChooser(
+                    intent,
+                    context.getString(R.string.b_player_share_chooser),
+                ),
+            )
         }
     }
 
@@ -298,12 +306,12 @@ fun PlayerScreen(
             ) {
                 GlassCircleButton(
                     icon = Icons.Rounded.KeyboardArrowDown,
-                    description = "Tutup",
+                    description = stringResource(R.string.b_close),
                     onClick = onBack,
                 )
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "Belum ada lagu yang diputar.",
+                        text = stringResource(R.string.b_player_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = PlayerMuted,
                     )
@@ -356,13 +364,19 @@ fun PlayerScreen(
                 Spacer(Modifier.width(8.dp))
                 PlayerIconButton(
                     icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    description = if (isFavorite) "Hapus dari favorit" else "Tambah ke favorit",
+                    description = stringResource(
+                        if (isFavorite) {
+                            R.string.b_player_remove_favorite
+                        } else {
+                            R.string.b_player_add_favorite
+                        },
+                    ),
                     active = isFavorite,
                     onClick = { libraryRepository.toggleFavorite(track) },
                 )
                 PlayerIconButton(
                     icon = Icons.Rounded.PlaylistAdd,
-                    description = "Tambahkan ke playlist",
+                    description = stringResource(R.string.b_player_add_to_playlist),
                     onClick = { showPlaylistPicker = true },
                 )
             }
@@ -388,21 +402,39 @@ fun PlayerScreen(
                                     val speed = formatSpeed(trackDownloadProgress.bytesPerSecond)
                                     when {
                                         fraction != null && speed.isNotEmpty() ->
-                                            "Mengunduh ${(fraction * 100f).toInt()}% · $speed"
+                                            stringResource(
+                                                R.string.b_player_downloading_percent_speed,
+                                                (fraction * 100f).toInt(),
+                                                speed,
+                                            )
                                         fraction != null ->
-                                            "Mengunduh · ${(fraction * 100f).toInt()}%"
-                                        speed.isNotEmpty() -> "Mengunduh · $speed"
-                                        else -> "Mengunduh…"
+                                            stringResource(
+                                                R.string.b_player_downloading_percent,
+                                                (fraction * 100f).toInt(),
+                                            )
+                                        speed.isNotEmpty() ->
+                                            stringResource(R.string.b_player_downloading_speed, speed)
+                                        else ->
+                                            stringResource(R.string.b_player_downloading)
                                     }
                                 }
                                 downloadEntry != null ->
-                                    "Tersimpan offline · ${formatBytes(downloadEntry.sizeBytes)}"
-                                isQueued -> "Menunggu unduhan"
-                                else -> "Streaming audio · 128 kbps"
+                                    stringResource(
+                                        R.string.b_player_saved_offline,
+                                        formatBytes(downloadEntry.sizeBytes),
+                                    )
+                                isQueued -> stringResource(R.string.b_player_waiting_download)
+                                else -> stringResource(R.string.b_player_streaming)
                             },
                         )
                         state.sleepTimerRemainingMs?.let {
-                            append(" · Timer ${formatDuration(it)}")
+                            append(" · ")
+                            append(
+                                stringResource(
+                                    R.string.b_player_sleep_remaining,
+                                    formatDuration(it),
+                                ),
+                            )
                         }
                     },
                     style = MaterialTheme.typography.labelSmall,
@@ -423,7 +455,7 @@ fun PlayerScreen(
 
             if (state.error != null) {
                 Text(
-                    text = "Gagal memuat audio. Coba putar ulang.",
+                    text = stringResource(R.string.b_player_audio_error),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFFFFB4AB),
                     modifier = Modifier.padding(bottom = 4.dp),
@@ -456,19 +488,19 @@ fun PlayerScreen(
             ) {
                 PlayerIconButton(
                     icon = Icons.Rounded.Lyrics,
-                    description = "Lirik",
+                    description = stringResource(R.string.b_player_lyrics_description),
                     active = lyricsState is LyricsUiState.Ready,
                     onClick = { showLyrics = true },
                 )
                 PlayerIconButton(
                     icon = Icons.Rounded.Schedule,
-                    description = "Timer tidur",
+                    description = stringResource(R.string.b_player_sleep_timer_description),
                     active = state.sleepTimerRemainingMs != null,
                     onClick = { showSleep = true },
                 )
                 PlayerIconButton(
                     icon = Icons.Rounded.Share,
-                    description = "Bagikan",
+                    description = stringResource(R.string.b_player_share),
                     onClick = { shareTrack(track) },
                 )
                 PlayerIconButton(
@@ -477,11 +509,13 @@ fun PlayerScreen(
                         isQueued -> Icons.Rounded.Schedule
                         else -> Icons.Rounded.Download
                     },
-                    description = when {
-                        trackDownloadProgress != null -> "Batalkan unduhan"
-                        downloadEntry != null -> "Hapus unduhan"
-                        else -> "Unduh untuk offline"
-                    },
+                    description = stringResource(
+                        when {
+                            trackDownloadProgress != null -> R.string.b_player_cancel_download
+                            downloadEntry != null -> R.string.b_player_remove_download
+                            else -> R.string.b_player_download_offline
+                        },
+                    ),
                     active = downloadEntry != null,
                     activeColor = Color(0xFF7BE0B0),
                     progress = trackDownloadProgress?.fraction,
@@ -525,11 +559,14 @@ fun PlayerScreen(
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "Antrean",
+                                text = stringResource(R.string.b_player_queue_title),
                                 style = MaterialTheme.typography.headlineSmall,
                             )
                             Text(
-                                text = "${state.queue.size} lagu di antrean",
+                                text = stringResource(
+                                    R.string.b_player_queue_count,
+                                    state.queue.size,
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -560,14 +597,14 @@ fun PlayerScreen(
                         Spacer(Modifier.width(9.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "Radio otomatis",
+                                text = stringResource(R.string.b_settings_auto_radio),
                                 style = MaterialTheme.typography.titleSmall,
                             )
                             Text(
                                 text = if (state.radioLoading) {
-                                    "Mencari lagu yang mirip…"
+                                    stringResource(R.string.b_player_radio_searching)
                                 } else {
-                                    "Lanjut dengan lagu serupa"
+                                    stringResource(R.string.b_player_radio_continue)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -583,7 +620,7 @@ fun PlayerScreen(
 
                     if (state.queue.isEmpty()) {
                         Text(
-                            text = "Antrean kosong.",
+                            text = stringResource(R.string.b_player_queue_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -642,7 +679,7 @@ fun PlayerScreen(
                         .padding(horizontal = 22.dp),
                 ) {
                     Text(
-                        text = "Tambahkan ke playlist",
+                        text = stringResource(R.string.b_player_add_to_playlist),
                         style = MaterialTheme.typography.headlineSmall,
                     )
                     Spacer(Modifier.height(4.dp))
@@ -676,14 +713,14 @@ fun PlayerScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "Playlist baru",
+                            text = stringResource(R.string.b_player_new_playlist),
                             style = MaterialTheme.typography.titleSmall,
                         )
                     }
 
                     if (playlists.isEmpty()) {
                         Text(
-                            text = "Belum ada playlist. Buat satu dulu, lalu lagu ini otomatis ditambahkan.",
+                            text = stringResource(R.string.b_player_no_playlists),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 18.dp),
@@ -708,7 +745,10 @@ fun PlayerScreen(
                                                 libraryRepository.addToPlaylist(playlist.id, track)
                                                 Toast.makeText(
                                                     context,
-                                                    "Ditambahkan ke ${playlist.name}",
+                                                    context.getString(
+                                                        R.string.b_player_added_to_playlist,
+                                                        playlist.name,
+                                                    ),
                                                     Toast.LENGTH_SHORT,
                                                 ).show()
                                                 showPlaylistPicker = false
@@ -744,7 +784,10 @@ fun PlayerScreen(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = "${playlist.tracks.size} lagu",
+                                            text = stringResource(
+                                                R.string.b_player_playlist_song_count,
+                                                playlist.tracks.size,
+                                            ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -778,9 +821,9 @@ fun PlayerScreen(
     if (showCreatePlaylist && track != null) {
         MaterialTheme(colorScheme = HorizonDarkColors) {
             PlaylistNameDialog(
-                title = "Playlist baru",
+                title = stringResource(R.string.b_player_new_playlist),
                 initial = "",
-                confirmLabel = "Buat",
+                confirmLabel = stringResource(R.string.b_player_create_playlist),
                 onDismiss = { showCreatePlaylist = false },
                 onConfirm = { name ->
                     showCreatePlaylist = false
@@ -788,7 +831,10 @@ fun PlayerScreen(
                     libraryRepository.addToPlaylist(playlist.id, track)
                     Toast.makeText(
                         context,
-                        "Ditambahkan ke ${playlist.name}",
+                        context.getString(
+                            R.string.b_player_added_to_playlist,
+                            playlist.name,
+                        ),
                         Toast.LENGTH_SHORT,
                     ).show()
                 },
@@ -800,8 +846,15 @@ fun PlayerScreen(
         MaterialTheme(colorScheme = HorizonDarkColors) {
             AlertDialog(
                 onDismissRequest = { showRemoveDownload = false },
-                title = { Text("Hapus unduhan?") },
-                text = { Text("\"${track.title}\" akan dihapus dari perangkat. Kamu masih bisa memutarnya dengan internet.") },
+                title = { Text(stringResource(R.string.b_player_remove_download_title)) },
+                text = {
+                    Text(
+                        stringResource(
+                            R.string.b_player_remove_download_body,
+                            track.title,
+                        ),
+                    )
+                },
                 confirmButton = {
                     TextButton(
                         onClick = {
@@ -809,12 +862,15 @@ fun PlayerScreen(
                             downloadRepository.remove(track.id)
                         },
                     ) {
-                        Text("Hapus", color = MaterialTheme.colorScheme.error)
+                        Text(
+                            text = stringResource(R.string.b_delete),
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showRemoveDownload = false }) {
-                        Text("Batal")
+                        Text(stringResource(R.string.b_cancel))
                     }
                 },
             )
@@ -865,7 +921,7 @@ private fun PlayerTopBar(
     ) {
         GlassCircleButton(
             icon = Icons.Rounded.KeyboardArrowDown,
-            description = "Tutup",
+            description = stringResource(R.string.b_close),
             onClick = onBack,
         )
 
@@ -874,7 +930,7 @@ private fun PlayerTopBar(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "SEDANG DIPUTAR",
+                text = stringResource(R.string.b_player_now_playing),
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 1.8.sp,
                 color = PlayerMuted.copy(alpha = 0.85f),
@@ -888,7 +944,7 @@ private fun PlayerTopBar(
 
         GlassCircleButton(
             icon = Icons.Rounded.QueueMusic,
-            description = "Antrean",
+            description = stringResource(R.string.b_player_queue_title),
             onClick = onQueue,
         )
     }
@@ -905,15 +961,19 @@ private fun LyricsPreview(
     val line: String
     when (state) {
         is LyricsUiState.Loading -> {
-            label = "LIRIK"
-            line = "Mencari lirik…"
+            label = stringResource(R.string.b_player_lyrics_label)
+            line = stringResource(R.string.b_player_lyrics_loading)
         }
         is LyricsUiState.Unavailable -> {
-            label = "LIRIK"
-            line = "Lirik belum tersedia untuk lagu ini"
+            label = stringResource(R.string.b_player_lyrics_label)
+            line = stringResource(R.string.b_player_lyrics_unavailable_short)
         }
         is LyricsUiState.Ready -> {
-            label = if (state.lyrics.synced) "LIRIK TERSINKRON" else "LIRIK"
+            label = if (state.lyrics.synced) {
+                stringResource(R.string.b_player_lyrics_synced_label)
+            } else {
+                stringResource(R.string.b_player_lyrics_label)
+            }
             val activeLine = if (state.lyrics.synced) {
                 val active = state.lyrics.lines
                     .indexOfLast { it.startMs <= positionMs }
@@ -955,7 +1015,9 @@ private fun LyricsPreview(
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f)) {
             Crossfade(
-                targetState = line.ifBlank { "Lirik belum tersedia" },
+                targetState = line.ifBlank {
+                    stringResource(R.string.b_player_lyrics_unavailable)
+                },
                 animationSpec = tween(durationMillis = 420),
                 label = "lyricPreview",
             ) { preview ->
@@ -1099,7 +1161,7 @@ private fun MinimalControls(
     ) {
         BareIconButton(
             icon = Icons.Rounded.Shuffle,
-            description = "Acak",
+            description = stringResource(R.string.b_player_shuffle),
             onClick = { onShuffle(!state.shuffle) },
             tint = if (state.shuffle) Color(0xFFC5C0FF) else PlayerMuted,
             size = 44.dp,
@@ -1108,7 +1170,7 @@ private fun MinimalControls(
 
         BareIconButton(
             icon = Icons.Rounded.SkipPrevious,
-            description = "Sebelumnya",
+            description = stringResource(R.string.b_player_previous),
             onClick = onPrevious,
             enabled = state.hasPrevious,
             tint = PlayerInk,
@@ -1124,7 +1186,7 @@ private fun MinimalControls(
 
         BareIconButton(
             icon = Icons.Rounded.SkipNext,
-            description = "Berikutnya",
+            description = stringResource(R.string.b_player_next),
             onClick = onNext,
             enabled = state.hasNext,
             tint = PlayerInk,
@@ -1138,7 +1200,7 @@ private fun MinimalControls(
             } else {
                 Icons.Rounded.Repeat
             },
-            description = "Ulangi",
+            description = stringResource(R.string.b_player_repeat),
             onClick = onRepeat,
             tint = if (state.repeatMode == Player.REPEAT_MODE_OFF) {
                 PlayerMuted
@@ -1207,14 +1269,18 @@ private fun RadioChip(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = if (loading) "Radio…" else "Radio",
+            text = if (loading) {
+                stringResource(R.string.b_player_radio_loading)
+            } else {
+                stringResource(R.string.b_player_radio)
+            },
             style = MaterialTheme.typography.labelMedium,
             color = if (enabled) Color(0xFF9CF1C8) else PlayerInk.copy(alpha = 0.75f),
         )
         if (enabled && !loading) {
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "AKTIF",
+                text = stringResource(R.string.b_player_active),
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 0.8.sp,
                 color = activeColor,
@@ -1245,7 +1311,9 @@ private fun PlayPauseButton(
         } else {
             Icon(
                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = if (isPlaying) "Jeda" else "Putar",
+                contentDescription = stringResource(
+                    if (isPlaying) R.string.b_player_pause else R.string.b_player_play,
+                ),
                 tint = PlayerInk,
                 modifier = Modifier.size(58.dp),
             )
@@ -1383,7 +1451,9 @@ private fun QueueRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                text = entry.title.ifBlank { "Tanpa judul" },
+                text = entry.title.ifBlank {
+                    stringResource(R.string.b_player_untitled)
+                },
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1394,7 +1464,9 @@ private fun QueueRow(
                 },
             )
             Text(
-                text = entry.artist.ifBlank { "Artis tidak diketahui" },
+                text = entry.artist.ifBlank {
+                    stringResource(R.string.b_player_unknown_artist)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

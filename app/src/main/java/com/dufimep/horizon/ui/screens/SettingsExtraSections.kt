@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -71,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dufimep.horizon.R
 import com.dufimep.horizon.data.DownloadQuality
 import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.SyncRepository
@@ -120,8 +122,8 @@ fun DownloadSettingsSection(
 
     Spacer(Modifier.height(26.dp))
     SectionHeader(
-        title = "Unduhan",
-        subtitle = "Kualitas, unduhan cerdas, dan ruang penyimpanan",
+        title = stringResource(R.string.b_downloads_title),
+        subtitle = stringResource(R.string.b_downloads_subtitle),
     )
     Spacer(Modifier.height(12.dp))
     Surface(
@@ -138,11 +140,17 @@ fun DownloadSettingsSection(
         Column(Modifier.padding(vertical = 4.dp)) {
             ExtraRow(
                 icon = Icons.Rounded.HighQuality,
-                title = "Kualitas unduhan",
-                subtitle = "${quality.label} · ${quality.description}",
+                title = stringResource(R.string.b_download_quality_title),
+                subtitle = stringResource(
+                    R.string.b_download_quality_subtitle,
+                    downloadQualityLabel(quality),
+                    downloadQualityDescription(quality),
+                ),
             )
             ChoiceRow(
-                options = DownloadQuality.entries.map { it.label to (it == quality) },
+                options = DownloadQuality.entries.map {
+                    downloadQualityLabel(it) to (it == quality)
+                },
                 onSelect = { index ->
                     scope.launch {
                         settingsRepository.setDownloadQuality(DownloadQuality.entries[index])
@@ -153,21 +161,23 @@ fun DownloadSettingsSection(
 
             ExtraRow(
                 icon = Icons.Rounded.AutoAwesome,
-                title = "Unduhan cerdas",
+                title = stringResource(R.string.b_download_smart_title),
                 subtitle = when (smartMode) {
                     SmartDownloadMode.OFF ->
-                        "Mati · unduh manual lewat tombol di pemutar"
+                        stringResource(R.string.b_download_smart_off_desc)
                     SmartDownloadMode.FAVORITES ->
-                        "Otomatis menyimpan lagu favorit"
+                        stringResource(R.string.b_download_smart_favorites_desc)
                     SmartDownloadMode.HISTORY ->
-                        "Otomatis menyimpan lagu yang sering diputar"
+                        stringResource(R.string.b_download_smart_history_desc)
                 },
             )
             ChoiceRow(
                 options = listOf(
-                    "Mati" to (smartMode == SmartDownloadMode.OFF),
-                    "Favorit" to (smartMode == SmartDownloadMode.FAVORITES),
-                    "Riwayat" to (smartMode == SmartDownloadMode.HISTORY),
+                    stringResource(R.string.b_smart_off) to (smartMode == SmartDownloadMode.OFF),
+                    stringResource(R.string.b_smart_favorites) to
+                        (smartMode == SmartDownloadMode.FAVORITES),
+                    stringResource(R.string.b_smart_history) to
+                        (smartMode == SmartDownloadMode.HISTORY),
                 ),
                 onSelect = { index ->
                     val mode = when (index) {
@@ -182,8 +192,8 @@ fun DownloadSettingsSection(
 
             ExtraToggleRow(
                 icon = Icons.Rounded.Wifi,
-                title = "Hanya lewat Wi-Fi",
-                subtitle = "Hemat kuota saat mengunduh otomatis",
+                title = stringResource(R.string.b_download_wifi_only),
+                subtitle = stringResource(R.string.b_download_wifi_only_subtitle),
                 checked = wifiOnly,
                 onCheckedChange = { enabled ->
                     scope.launch { settingsRepository.setDownloadWifiOnly(enabled) }
@@ -193,9 +203,13 @@ fun DownloadSettingsSection(
 
             ExtraRow(
                 icon = Icons.Rounded.Storage,
-                title = "Batas penyimpanan",
-                subtitle = "${formatBytes(usedBytes)} dari ${formatBytes(limitBytes)} · " +
-                    "${downloads.size} lagu",
+                title = stringResource(R.string.b_download_storage_limit),
+                subtitle = stringResource(
+                    R.string.b_download_storage_usage,
+                    formatBytes(usedBytes),
+                    formatBytes(limitBytes),
+                    downloads.size,
+                ),
             )
             Column(Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) {
                 LinearProgressIndicator(
@@ -247,8 +261,8 @@ fun LyricsSettingsSection(
 
     Spacer(Modifier.height(26.dp))
     SectionHeader(
-        title = "Lirik",
-        subtitle = "Deteksi otomatis, terjemahan, dan bahasa",
+        title = stringResource(R.string.b_lyrics_title),
+        subtitle = stringResource(R.string.b_lyrics_subtitle),
     )
     Spacer(Modifier.height(12.dp))
     Surface(
@@ -265,15 +279,20 @@ fun LyricsSettingsSection(
         Column(Modifier.padding(vertical = 4.dp)) {
             ExtraRow(
                 icon = Icons.Rounded.Lyrics,
-                title = "Bahasa lirik",
+                title = stringResource(R.string.b_lyrics_language_title),
                 subtitle = if (language == LyricsLanguage.ORIGINAL) {
-                    "Lirik asli tanpa terjemahan"
+                    stringResource(R.string.b_lyrics_language_original_desc)
                 } else {
-                    "Terjemahkan otomatis ke ${language.label}"
+                    stringResource(
+                        R.string.b_lyrics_language_translate_desc,
+                        lyricsLanguageLabel(language),
+                    )
                 },
             )
             ChoiceRow(
-                options = LyricsLanguage.entries.map { it.label to (it == language) },
+                options = LyricsLanguage.entries.map {
+                    lyricsLanguageLabel(it) to (it == language)
+                },
                 onSelect = { index ->
                     scope.launch {
                         settingsRepository.setLyricsLanguage(LyricsLanguage.entries[index])
@@ -284,8 +303,8 @@ fun LyricsSettingsSection(
 
             ExtraToggleRow(
                 icon = Icons.Rounded.Translate,
-                title = "Tampilkan teks asli",
-                subtitle = "Tampilkan lirik asli bersama terjemahannya",
+                title = stringResource(R.string.b_lyrics_show_original),
+                subtitle = stringResource(R.string.b_lyrics_show_original_subtitle),
                 checked = showOriginal,
                 onCheckedChange = { enabled ->
                     scope.launch { settingsRepository.setLyricsShowOriginal(enabled) }
@@ -295,8 +314,8 @@ fun LyricsSettingsSection(
 
             ExtraToggleRow(
                 icon = Icons.Rounded.AutoAwesome,
-                title = "Romanisasi",
-                subtitle = "Cara baca untuk lagu Jepang, Korea, dan Mandarin",
+                title = stringResource(R.string.b_lyrics_romanize),
+                subtitle = stringResource(R.string.b_lyrics_romanize_subtitle),
                 checked = romanize,
                 onCheckedChange = { enabled ->
                     scope.launch { settingsRepository.setLyricsRomanize(enabled) }
@@ -306,8 +325,8 @@ fun LyricsSettingsSection(
 
             ExtraToggleRow(
                 icon = Icons.Rounded.Cloud,
-                title = "Deteksi otomatis",
-                subtitle = "Cari lirik lagu berikutnya di latar belakang",
+                title = stringResource(R.string.b_lyrics_autofetch),
+                subtitle = stringResource(R.string.b_lyrics_autofetch_subtitle),
                 checked = autoFetch,
                 onCheckedChange = { enabled ->
                     scope.launch { settingsRepository.setLyricsAutoFetch(enabled) }
@@ -317,13 +336,13 @@ fun LyricsSettingsSection(
 
             ExtraRow(
                 icon = Icons.Rounded.RestartAlt,
-                title = "Bersihkan cache lirik",
-                subtitle = "Ambil ulang lirik dan terjemahan dari awal",
+                title = stringResource(R.string.b_lyrics_clear_cache),
+                subtitle = stringResource(R.string.b_lyrics_clear_cache_subtitle),
                 onClick = {
                     lyricsRepository.clearCache()
                     Toast.makeText(
                         context,
-                        "Cache lirik dibersihkan.",
+                        context.getString(R.string.b_lyrics_cache_cleared_toast),
                         Toast.LENGTH_SHORT,
                     ).show()
                 },
@@ -332,8 +351,7 @@ fun LyricsSettingsSection(
     }
     Spacer(Modifier.height(8.dp))
     Text(
-        text = "Terjemahan mesin membutuhkan internet dan bisa kurang akurat. " +
-            "Lirik dari NetEase dipakai saat LRCLIB tidak punya hasil.",
+        text = stringResource(R.string.b_lyrics_footer),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
         modifier = Modifier.padding(horizontal = 4.dp),
@@ -358,8 +376,8 @@ fun AudioSettingsSection(
 
     Spacer(Modifier.height(26.dp))
     SectionHeader(
-        title = "Audio",
-        subtitle = "Equalizer, transisi lagu, dan timer tidur",
+        title = stringResource(R.string.b_audio_title),
+        subtitle = stringResource(R.string.b_audio_subtitle),
     )
     Spacer(Modifier.height(12.dp))
     Surface(
@@ -376,35 +394,43 @@ fun AudioSettingsSection(
         Column(Modifier.padding(vertical = 4.dp)) {
             ExtraRow(
                 icon = Icons.Rounded.GraphicEq,
-                title = "Equalizer",
+                title = stringResource(R.string.b_audio_equalizer),
                 subtitle = when {
-                    !eqState.available -> "Tidak tersedia di perangkat ini"
-                    eqState.enabled -> "Aktif · ${eqState.preset}"
-                    else -> "Nonaktif · ${eqState.preset}"
+                    !eqState.available ->
+                        stringResource(R.string.b_audio_equalizer_unavailable)
+                    eqState.enabled ->
+                        stringResource(R.string.b_audio_equalizer_active, eqState.preset)
+                    else ->
+                        stringResource(R.string.b_audio_equalizer_inactive, eqState.preset)
                 },
                 onClick = { showEqualizer = true },
             )
             Divider()
             ExtraRow(
                 icon = Icons.Rounded.Timer,
-                title = "Timer tidur",
+                title = stringResource(R.string.b_audio_sleep_timer),
                 subtitle = sleepRemaining?.let {
-                    "Berhenti dalam ${formatDuration(it)}"
-                } ?: "Nonaktif · musik berhenti otomatis",
+                    stringResource(R.string.b_audio_sleep_remaining, formatDuration(it))
+                } ?: stringResource(R.string.b_audio_sleep_inactive),
                 onClick = { showSleep = true },
             )
             Divider()
             ExtraRow(
                 icon = Icons.Rounded.Equalizer,
-                title = "Crossfade",
+                title = stringResource(R.string.b_audio_crossfade),
                 subtitle = if (crossfade == 0) {
-                    "Mati · perpindahan lagu langsung"
+                    stringResource(R.string.b_audio_crossfade_off_desc)
                 } else {
-                    "Fade $crossfade detik di awal dan akhir lagu"
+                    stringResource(R.string.b_audio_crossfade_desc, crossfade)
                 },
             )
             ChoiceRow(
-                options = listOf("Mati" to (crossfade == 0), "3 dtk" to (crossfade == 3), "6 dtk" to (crossfade == 6), "12 dtk" to (crossfade == 12)),
+                options = listOf(
+                    stringResource(R.string.b_audio_crossfade_off) to (crossfade == 0),
+                    stringResource(R.string.b_audio_crossfade_seconds, 3) to (crossfade == 3),
+                    stringResource(R.string.b_audio_crossfade_seconds, 6) to (crossfade == 6),
+                    stringResource(R.string.b_audio_crossfade_seconds, 12) to (crossfade == 12),
+                ),
                 onSelect = { index ->
                     playbackManager.setCrossfadeSeconds(listOf(0, 3, 6, 12)[index])
                 },
@@ -470,8 +496,12 @@ fun AccountSyncSection(
         }
     }
 
-    val profileName = state.profile.name.ifBlank { "Akun Horizon" }
-    val profileEmail = state.profile.email.ifBlank { "Profil lokal · ketuk untuk mengatur" }
+    val profileName = state.profile.name.ifBlank {
+        stringResource(R.string.b_account_default_name)
+    }
+    val profileEmail = state.profile.email.ifBlank {
+        stringResource(R.string.b_account_default_email)
+    }
 
     Spacer(Modifier.height(20.dp))
     ProfileHero(
@@ -482,8 +512,8 @@ fun AccountSyncSection(
 
     Spacer(Modifier.height(18.dp))
     SectionHeader(
-        title = "Akun & sinkronisasi",
-        subtitle = "Profil lokal, cadangan, dan WebDAV",
+        title = stringResource(R.string.b_account_sync_title),
+        subtitle = stringResource(R.string.b_account_sync_subtitle),
     )
     Spacer(Modifier.height(12.dp))
     Surface(
@@ -500,17 +530,19 @@ fun AccountSyncSection(
         Column(Modifier.padding(vertical = 4.dp)) {
             ExtraRow(
                 icon = Icons.Rounded.Person,
-                title = "Profil",
+                title = stringResource(R.string.b_account_profile),
                 subtitle = profileName,
                 onClick = { showProfile = true },
             )
             Divider()
             ExtraRow(
                 icon = Icons.Rounded.Cloud,
-                title = "Sinkronisasi WebDAV",
+                title = stringResource(R.string.b_account_webdav),
                 subtitle = when {
-                    state.webdavUrl.isBlank() -> "Belum diatur · Nextcloud, Synology, dan lainnya"
-                    state.syncing -> "Menyinkronkan…"
+                    state.webdavUrl.isBlank() ->
+                        stringResource(R.string.b_account_webdav_unset)
+                    state.syncing ->
+                        stringResource(R.string.b_account_syncing)
                     else -> state.webdavUrl
                 },
                 onClick = { showWebdav = true },
@@ -519,11 +551,14 @@ fun AccountSyncSection(
                 Divider()
                 ExtraRow(
                     icon = Icons.Rounded.CloudSync,
-                    title = "Sinkronkan sekarang",
+                    title = stringResource(R.string.b_account_sync_now),
                     subtitle = if (state.lastSyncAt > 0L) {
-                        "Terakhir ${formatDateTime(state.lastSyncAt)}"
+                        stringResource(
+                            R.string.b_account_last_sync,
+                            formatDateTime(state.lastSyncAt),
+                        )
                     } else {
-                        "Belum pernah disinkronkan"
+                        stringResource(R.string.b_account_never_synced)
                     },
                     onClick = {
                         scope.launch {
@@ -536,8 +571,8 @@ fun AccountSyncSection(
             Divider()
             ExtraRow(
                 icon = Icons.Rounded.Backup,
-                title = "Cadangkan ke berkas",
-                subtitle = "Ekspor favorit, playlist, dan riwayat",
+                title = stringResource(R.string.b_account_backup),
+                subtitle = stringResource(R.string.b_account_backup_subtitle),
                 onClick = {
                     val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
                     backupLauncher.launch("horizon-backup-$stamp.json")
@@ -546,8 +581,8 @@ fun AccountSyncSection(
             Divider()
             ExtraRow(
                 icon = Icons.Rounded.Restore,
-                title = "Pulihkan dari berkas",
-                subtitle = "Gabungkan cadangan dengan data saat ini",
+                title = stringResource(R.string.b_account_restore),
+                subtitle = stringResource(R.string.b_account_restore_subtitle),
                 onClick = {
                     restoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                 },
@@ -555,8 +590,8 @@ fun AccountSyncSection(
             Divider()
             ExtraRow(
                 icon = Icons.Rounded.Cloud,
-                title = "Privasi",
-                subtitle = "Horizon tidak meminta sandi YouTube. Semua data milikmu.",
+                title = stringResource(R.string.b_account_privacy),
+                subtitle = stringResource(R.string.b_account_privacy_subtitle),
             )
         }
     }
@@ -588,7 +623,7 @@ fun AccountSyncSection(
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = syncRepository::clearMessage) {
-                Text("Tutup")
+                Text(stringResource(R.string.b_close))
             }
         }
     }
@@ -686,7 +721,7 @@ private fun ProfileHero(
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 Text(
-                    text = "LOKAL",
+                    text = stringResource(R.string.b_badge_local),
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 0.8.sp,
                     color = Color.White,
@@ -708,25 +743,24 @@ private fun ProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Profil Horizon") },
+        title = { Text(stringResource(R.string.b_profile_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = "Profil ini tersimpan di perangkatmu dan dipakai untuk " +
-                        "menandai cadangan. Tidak ada akun YouTube yang diminta.",
+                    text = stringResource(R.string.b_profile_dialog_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nama") },
+                    label = { Text(stringResource(R.string.b_profile_name)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email (opsional)") },
+                    label = { Text(stringResource(R.string.b_profile_email_optional)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
@@ -734,12 +768,12 @@ private fun ProfileDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(name, email) }) {
-                Text("Simpan")
+                Text(stringResource(R.string.b_save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Batal")
+                Text(stringResource(R.string.b_cancel))
             }
         },
     )
@@ -760,34 +794,40 @@ private fun WebdavDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sinkronisasi WebDAV") },
+        title = { Text(stringResource(R.string.b_webdav_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Masukkan alamat berkas cadangan di server WebDAV, misalnya " +
-                        "Nextcloud. Horizon akan menggabungkan data lalu mengunggahnya. " +
-                        "Kredensial disimpan hanya di perangkat ini.",
+                    text = stringResource(R.string.b_webdav_dialog_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
-                    label = { Text("URL berkas WebDAV") },
+                    label = { Text(stringResource(R.string.b_webdav_url)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 )
                 OutlinedTextField(
                     value = user,
                     onValueChange = { user = it },
-                    label = { Text("Nama pengguna") },
+                    label = { Text(stringResource(R.string.b_webdav_username)) },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
                     label = {
-                        Text(if (hasPassword) "Sandi (kosongkan untuk tetap)" else "Sandi")
+                        Text(
+                            stringResource(
+                                if (hasPassword) {
+                                    R.string.b_webdav_password_keep
+                                } else {
+                                    R.string.b_webdav_password
+                                },
+                            ),
+                        )
                     },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
@@ -799,18 +839,18 @@ private fun WebdavDialog(
                 onClick = { onSave(url, user, password) },
                 enabled = url.isNotBlank(),
             ) {
-                Text("Simpan")
+                Text(stringResource(R.string.b_save))
             }
         },
         dismissButton = {
             Row {
                 if (initialUrl.isNotBlank()) {
                     TextButton(onClick = onClear) {
-                        Text("Matikan")
+                        Text(stringResource(R.string.b_webdav_disable))
                     }
                 }
                 TextButton(onClick = onDismiss) {
-                    Text("Batal")
+                    Text(stringResource(R.string.b_cancel))
                 }
             }
         },
@@ -848,14 +888,14 @@ private fun EqualizerSheet(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Equalizer",
+                            text = stringResource(R.string.b_audio_equalizer),
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         Text(
                             text = if (state.available) {
-                                "Preset ${state.preset}"
+                                stringResource(R.string.b_equalizer_preset, state.preset)
                             } else {
-                                "Tidak tersedia di perangkat ini"
+                                stringResource(R.string.b_audio_equalizer_unavailable)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -872,8 +912,7 @@ private fun EqualizerSheet(
 
                 if (!state.available) {
                     Text(
-                        text = "Perangkat atau audio session ini tidak mendukung efek " +
-                            "equalizer. Coba mulai pemutaran lalu buka kembali.",
+                        text = stringResource(R.string.b_equalizer_unsupported),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -930,10 +969,10 @@ private fun EqualizerSheet(
                     TextButton(
                         onClick = { controller.setPreset(EqualizerController.PRESET_NORMAL) },
                     ) {
-                        Text("Datar")
+                        Text(stringResource(R.string.b_equalizer_flat))
                     }
                     TextButton(onClick = onDismiss) {
-                        Text("Selesai")
+                        Text(stringResource(R.string.b_done))
                     }
                 }
             }
@@ -973,13 +1012,13 @@ internal fun SleepTimerSheet(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = "Timer tidur",
+                            text = stringResource(R.string.b_sleep_timer_title),
                             style = MaterialTheme.typography.headlineSmall,
                         )
                         Text(
                             text = remainingMs?.let {
-                                "Berhenti dalam ${formatDuration(it)}"
-                            } ?: "Musik berhenti otomatis",
+                                stringResource(R.string.b_sleep_timer_stop_in, formatDuration(it))
+                            } ?: stringResource(R.string.b_sleep_timer_auto_stop),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -989,7 +1028,7 @@ internal fun SleepTimerSheet(
                 Spacer(Modifier.height(18.dp))
 
                 Text(
-                    text = "Pilih durasi",
+                    text = stringResource(R.string.b_sleep_timer_pick_duration),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -997,7 +1036,7 @@ internal fun SleepTimerSheet(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(10, 15, 30, 45, 60).forEach { minutes ->
                         ChoiceChip(
-                            label = "$minutes mnt",
+                            label = stringResource(R.string.b_sleep_timer_minutes, minutes),
                             selected = false,
                             modifier = Modifier.weight(1f),
                             onClick = { onStart(minutes) },
@@ -1013,11 +1052,11 @@ internal fun SleepTimerSheet(
                 ) {
                     if (remainingMs != null) {
                         TextButton(onClick = onCancel) {
-                            Text("Batalkan timer")
+                            Text(stringResource(R.string.b_sleep_timer_cancel))
                         }
                     }
                     TextButton(onClick = onDismiss) {
-                        Text("Tutup")
+                        Text(stringResource(R.string.b_close))
                     }
                 }
             }
@@ -1210,4 +1249,25 @@ private fun formatGain(db: Float): String = when {
 }
 
 private fun formatDateTime(value: Long): String =
-    SimpleDateFormat("d MMM yyyy, HH:mm", Locale("id", "ID")).format(Date(value))
+    SimpleDateFormat("d MMM yyyy, HH:mm", Locale.getDefault()).format(Date(value))
+
+@Composable
+private fun downloadQualityLabel(quality: DownloadQuality): String = when (quality) {
+    DownloadQuality.HEMAT -> stringResource(R.string.b_download_quality_data_saver)
+    DownloadQuality.SEIMBANG -> stringResource(R.string.b_download_quality_balanced)
+    DownloadQuality.TERBAIK -> stringResource(R.string.b_download_quality_best)
+}
+
+@Composable
+private fun downloadQualityDescription(quality: DownloadQuality): String = when (quality) {
+    DownloadQuality.HEMAT -> stringResource(R.string.b_download_quality_data_saver_desc)
+    DownloadQuality.SEIMBANG -> stringResource(R.string.b_download_quality_balanced_desc)
+    DownloadQuality.TERBAIK -> stringResource(R.string.b_download_quality_best_desc)
+}
+
+@Composable
+private fun lyricsLanguageLabel(language: LyricsLanguage): String = when (language) {
+    LyricsLanguage.ORIGINAL -> stringResource(R.string.b_lyrics_language_original)
+    LyricsLanguage.INDONESIAN -> stringResource(R.string.b_lyrics_language_indonesian)
+    LyricsLanguage.ENGLISH -> stringResource(R.string.b_lyrics_language_english)
+}
