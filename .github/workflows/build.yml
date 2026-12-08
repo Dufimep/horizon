@@ -86,9 +86,11 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.5**
-          - Lirik tersinkron: baris aktif disorot dan bisa diketuk untuk melompat
-          - Lirik diambil dari LRCLIB dan disimpan di cache
+          **Fitur v0.6**
+          - Unduh lagu untuk diputar tanpa internet, tersimpan di penyimpanan aplikasi
+          - Tab Unduhan di Koleksi: total ukuran, putar semua, hapus, dan batalkan unduhan
+          - Antrean unduhan berurutan dengan progres dan dukungan batal
+          - Lirik tersinkron dari LRCLIB dengan cache
           - Pembaruan bawaan: cek versi, unduh, verifikasi, lalu pasang dari Pengaturan
           - Favorit, playlist, dan riwayat permanen
           - Radio pintar dan rekomendasi "Untukmu"

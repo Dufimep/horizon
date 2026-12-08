@@ -23,7 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
@@ -36,6 +38,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,6 +58,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dufimep.horizon.data.DownloadEntry
+import com.dufimep.horizon.data.DownloadProgress
+import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Playlist
 import com.dufimep.horizon.data.Track
@@ -65,16 +71,19 @@ import com.dufimep.horizon.ui.components.SectionHeader
 import com.dufimep.horizon.ui.components.TrackRow
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonGradients
+import com.dufimep.horizon.ui.util.formatBytes
 
 private enum class LibraryTab(val label: String) {
     FAVORITES("Favorit"),
     PLAYLISTS("Playlist"),
     HISTORY("Riwayat"),
+    DOWNLOADS("Unduhan"),
 }
 
 @Composable
 fun LibraryScreen(
     libraryRepository: LibraryRepository,
+    downloadRepository: DownloadRepository,
     currentTrackId: String?,
     onOpenSearch: () -> Unit,
     onPlayTracks: (List<Track>, Int) -> Unit,
@@ -83,6 +92,9 @@ fun LibraryScreen(
     val favorites by libraryRepository.favorites.collectAsStateWithLifecycle()
     val playlists by libraryRepository.playlists.collectAsStateWithLifecycle()
     val history by libraryRepository.history.collectAsStateWithLifecycle()
+    val downloads by downloadRepository.downloads.collectAsStateWithLifecycle()
+    val activeDownload by downloadRepository.active.collectAsStateWithLifecycle()
+    val downloadError by downloadRepository.error.collectAsStateWithLifecycle()
 
     var selectedTabName by rememberSaveable { mutableStateOf(LibraryTab.FAVORITES.name) }
     val selectedTab = LibraryTab.entries.firstOrNull { it.name == selectedTabName }
@@ -94,6 +106,7 @@ fun LibraryScreen(
     var renameText by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf<Playlist?>(null) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var showClearDownloadsDialog by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -119,7 +132,7 @@ fun LibraryScreen(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Favorit, playlist, dan riwayatmu tersimpan di sini.",
+                    text = "Favorit, playlist, riwayat, dan unduhanmu tersimpan di sini.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -131,6 +144,7 @@ fun LibraryScreen(
                     favoriteCount = favorites.size,
                     playlistCount = playlists.size,
                     historyCount = history.size,
+                    downloadCount = downloads.size,
                     onOpenSearch = onOpenSearch,
                 )
             }
@@ -174,6 +188,19 @@ fun LibraryScreen(
                     onPlayTracks = onPlayTracks,
                     onOpenSearch = onOpenSearch,
                     onClear = { showClearHistoryDialog = true },
+                )
+
+                LibraryTab.DOWNLOADS -> downloadItems(
+                    downloads = downloads,
+                    active = activeDownload,
+                    error = downloadError,
+                    currentTrackId = currentTrackId,
+                    onPlayTracks = onPlayTracks,
+                    onOpenSearch = onOpenSearch,
+                    onCancel = downloadRepository::cancel,
+                    onRemove = downloadRepository::remove,
+                    onClearAll = { showClearDownloadsDialog = true },
+                    onDismissError = downloadRepository::clearError,
                 )
             }
         }
@@ -245,6 +272,29 @@ fun LibraryScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showClearHistoryDialog = false }) {
+                    Text("Batal")
+                }
+            },
+        )
+    }
+
+    if (showClearDownloadsDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDownloadsDialog = false },
+            title = { Text("Hapus semua unduhan?") },
+            text = { Text("Semua lagu offline akan dihapus dari perangkat. Favorit dan playlist tetap aman.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearDownloadsDialog = false
+                        downloadRepository.clearAll()
+                    },
+                ) {
+                    Text("Hapus semua", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDownloadsDialog = false }) {
                     Text("Batal")
                 }
             },
@@ -409,6 +459,258 @@ private fun androidx.compose.foundation.lazy.LazyListScope.historyItems(
     }
 }
 
+private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
+    downloads: List<DownloadEntry>,
+    active: DownloadProgress?,
+    error: String?,
+    currentTrackId: String?,
+    onPlayTracks: (List<Track>, Int) -> Unit,
+    onOpenSearch: () -> Unit,
+    onCancel: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    onClearAll: () -> Unit,
+    onDismissError: () -> Unit,
+) {
+    val tracks = downloads.map { it.track }
+    val totalSize = downloads.sumOf { it.sizeBytes }
+
+    item {
+        Spacer(Modifier.height(26.dp))
+        SectionHeader(
+            title = "Unduhan",
+            subtitle = if (downloads.isEmpty()) {
+                "Belum ada lagu offline"
+            } else {
+                "${downloads.size} lagu · ${formatBytes(totalSize)}"
+            },
+            actionLabel = if (downloads.isEmpty()) null else "Putar",
+            onAction = if (downloads.isEmpty()) null else {
+                { onPlayTracks(tracks, 0) }
+            },
+        )
+        if (downloads.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onClearAll) {
+                    Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Hapus semua",
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+
+    if (active != null) {
+        item {
+            DownloadBanner(
+                progress = active,
+                onCancel = { onCancel(active.trackId) },
+            )
+            Spacer(Modifier.height(10.dp))
+        }
+    }
+
+    if (error != null) {
+        item {
+            DownloadErrorBanner(
+                message = error,
+                onDismiss = onDismissError,
+            )
+            Spacer(Modifier.height(10.dp))
+        }
+    }
+
+    if (downloads.isEmpty()) {
+        item {
+            EmptyState(
+                icon = Icons.Rounded.Download,
+                title = "Belum ada unduhan",
+                body = "Ketuk ikon unduh di pemutar untuk menyimpan lagu dan memutarnya tanpa internet.",
+                actionLabel = "Cari musik",
+                onAction = onOpenSearch,
+            )
+        }
+    } else {
+        itemsIndexed(
+            items = downloads,
+            key = { _, entry -> entry.track.id },
+        ) { index, entry ->
+            TrackRow(
+                track = entry.track,
+                onClick = { onPlayTracks(tracks, index) },
+                isCurrent = entry.track.id == currentTrackId,
+                index = index + 1,
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = formatBytes(entry.sizeBytes),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .pressScale { onRemove(entry.track.id) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Hapus unduhan",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DownloadBanner(
+    progress: DownloadProgress,
+    onCancel: () -> Unit,
+) {
+    val fraction = progress.fraction
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                RoundedCornerShape(20.dp),
+            )
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Download,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(19.dp),
+                )
+            }
+            Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Mengunduh",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = progress.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = if (fraction != null) {
+                    "${(fraction * 100f).toInt()}%"
+                } else {
+                    "…"
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(4.dp))
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .pressScale(onClick = onCancel),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = "Batalkan unduhan",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        if (fraction != null) {
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(50)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+            )
+        } else {
+            LinearProgressIndicator(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(50)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DownloadErrorBanner(
+    message: String,
+    onDismiss: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .pressScale(onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Close,
+                contentDescription = "Tutup",
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(17.dp),
+            )
+        }
+    }
+}
+
 @Composable
 private fun LibraryTabRow(
     selected: LibraryTab,
@@ -457,6 +759,7 @@ private fun SummaryCard(
     favoriteCount: Int,
     playlistCount: Int,
     historyCount: Int,
+    downloadCount: Int,
     onOpenSearch: () -> Unit,
 ) {
     val shape = RoundedCornerShape(28.dp)
@@ -516,6 +819,7 @@ private fun SummaryCard(
                 SummaryStat("Favorit", favoriteCount, Modifier.weight(1f))
                 SummaryStat("Playlist", playlistCount, Modifier.weight(1f))
                 SummaryStat("Riwayat", historyCount, Modifier.weight(1f))
+                SummaryStat("Unduhan", downloadCount, Modifier.weight(1f))
             }
 
             Spacer(Modifier.height(14.dp))

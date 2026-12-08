@@ -14,9 +14,10 @@ data class Track(
     val mediaUri: Uri
         get() = Uri.parse("horizon://track/$id")
 
-    fun toMediaItem(): MediaItem = MediaItem.Builder()
+    /** Uses a downloaded local file when present, otherwise the streaming resolver. */
+    fun toMediaItem(localUri: Uri? = null): MediaItem = MediaItem.Builder()
         .setMediaId(id)
-        .setUri(mediaUri)
+        .setUri(localUri ?: mediaUri)
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(title)

@@ -3,10 +3,12 @@ package com.dufimep.horizon
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
+import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.RecommendationEngine
 import com.dufimep.horizon.data.TasteRepository
@@ -35,15 +37,16 @@ class AppContainer(context: Context) {
     val tasteRepository = TasteRepository(appContext)
     val libraryRepository = LibraryRepository(appContext)
     val lyricsRepository = LyricsRepository(appContext, httpClient)
+    val downloadRepository = DownloadRepository(appContext, musicSource, httpClient)
     val recommendationEngine = RecommendationEngine(musicSource, tasteRepository)
 
-    private val resolvingDataSourceFactory = ResolvingDataSource.Factory(
-        DefaultHttpDataSource.Factory()
-            .setUserAgent(USER_AGENT)
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(20_000)
-            .setReadTimeoutMs(30_000),
-    ) { dataSpec ->
+    private val httpDataSourceFactory = DefaultHttpDataSource.Factory()
+        .setUserAgent(USER_AGENT)
+        .setAllowCrossProtocolRedirects(true)
+        .setConnectTimeoutMs(20_000)
+        .setReadTimeoutMs(30_000)
+
+    private val resolvingHttpFactory = ResolvingDataSource.Factory(httpDataSourceFactory) { dataSpec ->
         val uri = dataSpec.uri
         if (uri.scheme == "horizon" && uri.host == "track") {
             val videoId = uri.lastPathSegment ?: throw IOException("Video ID kosong")
@@ -54,14 +57,18 @@ class AppContainer(context: Context) {
         }
     }
 
+    private val dataSourceFactory =
+        DefaultDataSource.Factory(appContext, resolvingHttpFactory)
+
     val mediaSourceFactory: MediaSource.Factory =
-        DefaultMediaSourceFactory(resolvingDataSourceFactory)
+        DefaultMediaSourceFactory(dataSourceFactory)
 
     val playbackManager = PlaybackManager(
         context = appContext,
         settingsRepository = settingsRepository,
         tasteRepository = tasteRepository,
         libraryRepository = libraryRepository,
+        downloadRepository = downloadRepository,
         recommendationEngine = recommendationEngine,
     )
 

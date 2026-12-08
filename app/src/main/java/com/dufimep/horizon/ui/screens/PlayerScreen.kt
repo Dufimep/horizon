@@ -32,6 +32,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -44,10 +46,12 @@ import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -55,6 +59,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -89,6 +94,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.dufimep.horizon.data.DownloadProgress
+import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.Track
 import com.dufimep.horizon.data.lyrics.LyricsRepository
@@ -103,6 +110,7 @@ import com.dufimep.horizon.ui.components.PlaylistNameDialog
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonDarkColors
 import com.dufimep.horizon.ui.theme.HorizonGradients
+import com.dufimep.horizon.ui.util.formatBytes
 import com.dufimep.horizon.ui.util.formatDuration
 
 private val PlayerInk = Color(0xFFF7F4FF)
@@ -114,6 +122,7 @@ fun PlayerScreen(
     state: PlayerUiState,
     libraryRepository: LibraryRepository,
     lyricsRepository: LyricsRepository,
+    downloadRepository: DownloadRepository,
     onBack: () -> Unit,
     onToggle: () -> Unit,
     onNext: () -> Unit,
@@ -133,10 +142,24 @@ fun PlayerScreen(
     var showLyrics by remember { mutableStateOf(false) }
     var showPlaylistPicker by remember { mutableStateOf(false) }
     var showCreatePlaylist by remember { mutableStateOf(false) }
+    var showRemoveDownload by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val favorites by libraryRepository.favorites.collectAsStateWithLifecycle()
     val playlists by libraryRepository.playlists.collectAsStateWithLifecycle()
+    val downloads by downloadRepository.downloads.collectAsStateWithLifecycle()
+    val activeDownload by downloadRepository.active.collectAsStateWithLifecycle()
+    val queuedIds by downloadRepository.queuedIds.collectAsStateWithLifecycle()
+    val downloadError by downloadRepository.error.collectAsStateWithLifecycle()
     val isFavorite = track != null && favorites.any { it.id == track.id }
+    val downloadEntry = track?.let { current -> downloads.firstOrNull { it.track.id == current.id } }
+    val trackDownloadProgress = activeDownload?.takeIf { it.trackId == track?.id }
+    val isQueued = track != null && track.id in queuedIds
+
+    LaunchedEffect(downloadError) {
+        val message = downloadError ?: return@LaunchedEffect
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        downloadRepository.clearError()
+    }
 
     var lyricsState by remember(track?.id) {
         mutableStateOf<LyricsUiState>(LyricsUiState.Loading)
@@ -301,6 +324,15 @@ fun PlayerScreen(
                         description = "Tambahkan ke playlist",
                         onClick = { showPlaylistPicker = true },
                     )
+                    Spacer(Modifier.height(8.dp))
+                    GlassDownloadButton(
+                        downloaded = downloadEntry != null,
+                        progress = trackDownloadProgress,
+                        queued = isQueued,
+                        onDownload = { downloadRepository.enqueue(track) },
+                        onCancel = { downloadRepository.cancel(track.id) },
+                        onRemove = { showRemoveDownload = true },
+                    )
                 }
             }
 
@@ -360,7 +392,21 @@ fun PlayerScreen(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "Streaming audio · 128 kbps",
+                    text = when {
+                        trackDownloadProgress != null -> {
+                            val fraction = trackDownloadProgress.fraction
+                            if (fraction != null) {
+                                "Mengunduh · ${(fraction * 100f).toInt()}%"
+                            } else {
+                                "Mengunduh…"
+                            }
+                        }
+                        downloadEntry != null -> {
+                            "Tersimpan offline · ${formatBytes(downloadEntry.sizeBytes)}"
+                        }
+                        isQueued -> "Menunggu unduhan"
+                        else -> "Streaming audio · 128 kbps"
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = PlayerMuted.copy(alpha = 0.7f),
                 )
@@ -652,6 +698,31 @@ fun PlayerScreen(
                         "Ditambahkan ke ${playlist.name}",
                         Toast.LENGTH_SHORT,
                     ).show()
+                },
+            )
+        }
+    }
+
+    if (showRemoveDownload && track != null) {
+        MaterialTheme(colorScheme = HorizonDarkColors) {
+            AlertDialog(
+                onDismissRequest = { showRemoveDownload = false },
+                title = { Text("Hapus unduhan?") },
+                text = { Text("\"${track.title}\" akan dihapus dari perangkat. Kamu masih bisa memutarnya dengan internet.") },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            showRemoveDownload = false
+                            downloadRepository.remove(track.id)
+                        },
+                    ) {
+                        Text("Hapus", color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showRemoveDownload = false }) {
+                        Text("Batal")
+                    }
                 },
             )
         }
@@ -1057,6 +1128,72 @@ private fun GlassCircleButton(
             tint = PlayerInk,
             modifier = Modifier.size(21.dp),
         )
+    }
+}
+
+@Composable
+private fun GlassDownloadButton(
+    downloaded: Boolean,
+    progress: DownloadProgress?,
+    queued: Boolean,
+    onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(42.dp)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.30f))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .pressScale(
+                onClick = when {
+                    progress != null -> onCancel
+                    downloaded -> onRemove
+                    else -> onDownload
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        when {
+            progress != null -> {
+                val fraction = progress.fraction
+                if (fraction != null) {
+                    CircularProgressIndicator(
+                        progress = { fraction },
+                        modifier = Modifier.size(26.dp),
+                        color = PlayerInk,
+                        trackColor = Color.White.copy(alpha = 0.16f),
+                        strokeWidth = 2.5.dp,
+                    )
+                } else {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(26.dp),
+                        color = PlayerInk,
+                        trackColor = Color.White.copy(alpha = 0.16f),
+                        strokeWidth = 2.5.dp,
+                    )
+                }
+            }
+            downloaded -> Icon(
+                imageVector = Icons.Rounded.DownloadDone,
+                contentDescription = "Hapus unduhan",
+                tint = Color(0xFF7BE0B0),
+                modifier = Modifier.size(21.dp),
+            )
+            queued -> Icon(
+                imageVector = Icons.Rounded.Schedule,
+                contentDescription = "Menunggu unduhan",
+                tint = PlayerInk.copy(alpha = 0.8f),
+                modifier = Modifier.size(21.dp),
+            )
+            else -> Icon(
+                imageVector = Icons.Rounded.Download,
+                contentDescription = "Unduh untuk offline",
+                tint = PlayerInk,
+                modifier = Modifier.size(21.dp),
+            )
+        }
     }
 }
 

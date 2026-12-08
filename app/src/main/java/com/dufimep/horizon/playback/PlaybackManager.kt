@@ -2,12 +2,14 @@ package com.dufimep.horizon.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.net.Uri
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.LibraryRepository
 import com.dufimep.horizon.data.RecommendationEngine
 import com.dufimep.horizon.data.TasteRepository
@@ -60,6 +62,7 @@ class PlaybackManager(
     private val settingsRepository: SettingsRepository,
     private val tasteRepository: TasteRepository,
     private val libraryRepository: LibraryRepository,
+    private val downloadRepository: DownloadRepository,
     private val recommendationEngine: RecommendationEngine,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -154,7 +157,7 @@ class PlaybackManager(
         pendingNext = false
         extending = false
 
-        player.setMediaItems(tracks.map { it.toMediaItem() }, safeIndex, 0L)
+        player.setMediaItems(tracks.map { mediaItemFor(it) }, safeIndex, 0L)
         player.prepare()
         player.play()
 
@@ -285,7 +288,7 @@ class PlaybackManager(
             if (generation == queueGeneration) {
                 if (autoplayEnabled && additions.isNotEmpty()) {
                     additions.forEach { knownTracks[it.id] = it }
-                    player.addMediaItems(additions.map { it.toMediaItem() })
+                    player.addMediaItems(additions.map { mediaItemFor(it) })
                 }
                 if (playAfter && player.hasNextMediaItem()) {
                     player.seekToNext()
@@ -361,6 +364,11 @@ class PlaybackManager(
             autoplayEnabled = autoplayEnabled,
             radioLoading = extending,
         )
+    }
+
+    private fun mediaItemFor(track: Track): MediaItem {
+        val localFile = downloadRepository.fileFor(track.id)
+        return track.toMediaItem(localFile?.let(Uri::fromFile))
     }
 
     private fun buildQueue(player: Player): List<QueueEntry> =

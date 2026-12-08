@@ -367,7 +367,7 @@ library_children.append(ellipse(190, 560, 330, 260, "#34E4D0", opacity=0.14))
 library_children += status_bar(False)
 
 library_children.append(text(24, 52, "Koleksi", 30, 700, LIGHT_TEXT, width=260))
-library_children.append(text(24, 92, "Favorit, playlist, dan riwayatmu tersimpan di sini.", 11, 400, LIGHT_MUTED, width=330))
+library_children.append(text(24, 92, "Favorit, playlist, riwayat, dan unduhanmu tersimpan di sini.", 11, 400, LIGHT_MUTED, width=340))
 
 # Summary card
 library_children.append({
@@ -381,20 +381,23 @@ library_children.append({
         text(56, 18, "KOLEKSI PRIBADI", 8, 600, "#FFFFFF", ls=1.4, width=200, opacity=0.85),
         text(18, 54, "12", 26, 700, "#FFFFFF"),
         text(18, 88, "Favorit", 9, 400, "#FFFFFF", opacity=0.75),
-        text(128, 54, "3", 26, 700, "#FFFFFF"),
-        text(128, 88, "Playlist", 9, 400, "#FFFFFF", opacity=0.75),
-        text(238, 54, "48", 26, 700, "#FFFFFF"),
-        text(238, 88, "Riwayat", 9, 400, "#FFFFFF", opacity=0.75),
+        text(100, 54, "3", 26, 700, "#FFFFFF"),
+        text(100, 88, "Playlist", 9, 400, "#FFFFFF", opacity=0.75),
+        text(182, 54, "48", 26, 700, "#FFFFFF"),
+        text(182, 88, "Riwayat", 9, 400, "#FFFFFF", opacity=0.75),
+        text(264, 54, "7", 26, 700, "#FFFFFF"),
+        text(264, 88, "Unduhan", 9, 400, "#FFFFFF", opacity=0.75),
         text(18, 112, "Cari lagu untuk menambah koleksi", 9, 500, "#FFFFFF", width=260, opacity=0.85),
     ],
 })
 
 # Tabs
 library_children.append(rect(24, 274, 342, 44, LIGHT_CARD, 22))
-library_children.append(rect(28, 278, 110, 36, ACCENT, 18))
-library_children.append(text(28, 287, "Favorit", 11, 600, "#FFFFFF", width=110, align="center"))
-library_children.append(text(138, 287, "Playlist", 11, 500, LIGHT_MUTED, width=114, align="center"))
-library_children.append(text(252, 287, "Riwayat", 11, 500, LIGHT_MUTED, width=110, align="center"))
+library_children.append(rect(28, 278, 80, 36, ACCENT, 18))
+library_children.append(text(28, 287, "Favorit", 10, 600, "#FFFFFF", width=80, align="center"))
+library_children.append(text(110, 287, "Playlist", 10, 500, LIGHT_MUTED, width=80, align="center"))
+library_children.append(text(192, 287, "Riwayat", 10, 500, LIGHT_MUTED, width=80, align="center"))
+library_children.append(text(274, 287, "Unduhan", 10, 500, LIGHT_MUTED, width=80, align="center"))
 
 # Section header
 library_children.append(text(24, 338, "Favorit", 17, 700, LIGHT_TEXT))

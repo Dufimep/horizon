@@ -193,6 +193,7 @@ fun HorizonRoot(container: AppContainer) {
             composable(Routes.LIBRARY) {
                 LibraryScreen(
                     libraryRepository = container.libraryRepository,
+                    downloadRepository = container.downloadRepository,
                     currentTrackId = playerState.currentTrack?.id,
                     onOpenSearch = { navController.navigate(Routes.search()) },
                     onPlayTracks = { tracks, index ->
@@ -250,6 +251,7 @@ fun HorizonRoot(container: AppContainer) {
                     state = playerState,
                     libraryRepository = container.libraryRepository,
                     lyricsRepository = container.lyricsRepository,
+                    downloadRepository = container.downloadRepository,
                     onBack = { navController.popBackStack() },
                     onToggle = container.playbackManager::toggle,
                     onNext = container.playbackManager::next,

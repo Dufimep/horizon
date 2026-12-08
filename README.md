@@ -58,6 +58,15 @@ Horizon punya pembaruan bawaan:
 
 Android mewajibkan satu konfirmasi **Install** dari sistem; tidak ada aplikasi sideload yang bisa melewatinya. Kalau lebih suka alur lain, [Obtainium](https://github.com/ImranR98/Obtainium) tetap kompatibel dengan repo ini.
 
+### Unduh untuk offline
+
+1. Buka pemutar lagu, lalu ketuk ikon unduh di samping favorit.
+2. Unduhan berjalan berurutan; progres muncul di pemutar dan di tab **Koleksi → Unduhan**.
+3. Setelah selesai, lagu otomatis diputar dari berkas lokal saat kamu memutarnya lagi, tanpa internet.
+4. Kelola atau hapus unduhan di tab **Unduhan**; tombol hapus semua juga tersedia di sana.
+
+Berkas disimpan di penyimpanan aplikasi, jadi tidak perlu izin penyimpanan dan tidak muncul di galeri.
+
 ## Fitur
 
 - Cari lagu di YouTube Music
@@ -71,6 +80,7 @@ Android mewajibkan satu konfirmasi **Install** dari sistem; tidak ada aplikasi s
 - Tambah lagu ke playlist langsung dari pemutar, lengkap dengan ubah nama dan hapus
 - Pembaruan bawaan: cek versi, unduh APK, verifikasi tanda tangan, lalu pasang
 - Lirik tersinkron dari LRCLIB: baris aktif disorot, ketuk untuk melompat, tersimpan di cache
+- Unduh lagu untuk offline: simpan ke perangkat, kelola di tab Unduhan, putar tanpa internet
 - Hero "Lanjutkan", kartu genre, dan riwayat sesi di Home
 - Tema Sistem / Terang / Gelap dengan pemilih visual
 - UI premium: Plus Jakarta Sans, aurora gradient, animasi tekan halus
@@ -80,7 +90,7 @@ Android mewajibkan satu konfirmasi **Install** dari sistem; tidak ada aplikasi s
 - v0.3: favorit, playlist, riwayat permanen ✅
 - v0.4: pembaruan bawaan di dalam aplikasi ✅
 - v0.5: lirik tersinkron ✅
-- v0.6: unduh / offline
+- v0.6: unduh / offline ✅
 - v0.7: login & sinkron akun YouTube Music
 - v0.8: equalizer, sleep timer, crossfade
 - v0.9: widget, Android Auto
