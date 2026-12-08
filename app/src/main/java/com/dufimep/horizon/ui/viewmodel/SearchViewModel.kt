@@ -8,13 +8,23 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.dufimep.horizon.data.Track
+import com.dufimep.horizon.data.remote.ArtistSummary
+import com.dufimep.horizon.data.remote.PlaylistSummary
 import com.dufimep.horizon.data.remote.YouTubeMusicSource
 import com.dufimep.horizon.playback.PlaybackManager
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 data class SearchUiState(
     val query: String = "",
-    val results: List<Track> = emptyList(),
+    val submittedQuery: String = "",
+    val suggestions: List<String> = emptyList(),
+    val showSuggestions: Boolean = false,
+    val songs: List<Track> = emptyList(),
+    val artists: List<ArtistSummary> = emptyList(),
+    val playlists: List<PlaylistSummary> = emptyList(),
     val isLoading: Boolean = false,
     val hasSearched: Boolean = false,
     val error: String? = null,
@@ -28,43 +38,90 @@ class SearchViewModel(
     var state by mutableStateOf(SearchUiState())
         private set
 
+    private var suggestionJob: Job? = null
+    private var searchJob: Job? = null
+
     fun updateQuery(query: String) {
-        state = state.copy(query = query)
+        suggestionJob?.cancel()
+        val cleaned = query.trim()
+
+        if (cleaned.isEmpty()) {
+            searchJob?.cancel()
+            state = SearchUiState()
+            return
+        }
+
+        state = state.copy(
+            query = query,
+            showSuggestions = cleaned != state.submittedQuery,
+        )
+
+        suggestionJob = viewModelScope.launch {
+            // Debounce so we do not hammer the suggestion endpoint on every key press.
+            delay(220)
+            val suggestions = runCatching { musicSource.suggestions(cleaned) }
+                .getOrDefault(emptyList())
+            if (state.query.trim() == cleaned) {
+                state = state.copy(
+                    suggestions = suggestions,
+                    showSuggestions = cleaned != state.submittedQuery,
+                )
+            }
+        }
     }
 
     fun search(query: String = state.query) {
         val cleaned = query.trim()
         if (cleaned.isEmpty()) return
 
+        suggestionJob?.cancel()
+        searchJob?.cancel()
+
         state = state.copy(
             query = cleaned,
+            submittedQuery = cleaned,
+            suggestions = emptyList(),
+            showSuggestions = false,
             isLoading = true,
             hasSearched = true,
             error = null,
         )
 
-        viewModelScope.launch {
-            runCatching { musicSource.searchSongs(cleaned) }
-                .onSuccess { tracks ->
-                    state = state.copy(
-                        results = tracks,
-                        isLoading = false,
-                        error = null,
-                    )
-                }
-                .onFailure { throwable ->
-                    state = state.copy(
-                        results = emptyList(),
-                        isLoading = false,
-                        error = throwable.message ?: "Gagal mencari",
-                    )
-                }
+        searchJob = viewModelScope.launch {
+            val songsRequest = async { runCatching { musicSource.searchSongs(cleaned) } }
+            val artistsRequest = async { runCatching { musicSource.searchArtists(cleaned) } }
+            val playlistsRequest = async { runCatching { musicSource.searchPlaylists(cleaned) } }
+
+            val songs = songsRequest.await()
+            val artists = artistsRequest.await()
+            val playlists = playlistsRequest.await()
+
+            if (state.submittedQuery != cleaned || state.query.trim() != cleaned) return@launch
+
+            val anySuccess = songs.isSuccess || artists.isSuccess || playlists.isSuccess
+            state = state.copy(
+                songs = songs.getOrDefault(emptyList()),
+                artists = artists.getOrDefault(emptyList()),
+                playlists = playlists.getOrDefault(emptyList()),
+                isLoading = false,
+                error = if (anySuccess) null else "Gagal mencari. Periksa koneksi internet.",
+            )
         }
     }
 
+    fun selectSuggestion(suggestion: String) {
+        search(suggestion)
+    }
+
+    fun clear() {
+        suggestionJob?.cancel()
+        searchJob?.cancel()
+        state = SearchUiState()
+    }
+
     fun play(track: Track) {
-        val index = state.results.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
-        playbackManager.play(state.results, index)
+        val index = state.songs.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
+        playbackManager.play(state.songs, index)
     }
 
     companion object {

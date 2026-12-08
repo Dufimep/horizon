@@ -90,6 +90,9 @@ class PlaybackManager(
     private val _state = MutableStateFlow(PlayerUiState())
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
 
+    private val _sleepRemaining = MutableStateFlow<Long?>(null)
+    val sleepRemaining: StateFlow<Long?> = _sleepRemaining.asStateFlow()
+
     val history: StateFlow<List<Track>> = libraryRepository.history
 
     private val listener = object : Player.Listener {
@@ -254,12 +257,15 @@ class PlaybackManager(
             cancelSleepTimer()
             return
         }
-        sleepEndsAt = SystemClock.elapsedRealtime() + minutes * 60_000L
+        val duration = minutes * 60_000L
+        sleepEndsAt = SystemClock.elapsedRealtime() + duration
+        _sleepRemaining.value = duration
         syncState()
     }
 
     fun cancelSleepTimer() {
         sleepEndsAt = null
+        _sleepRemaining.value = null
         controller?.volume = 1f
         syncState()
     }
@@ -378,11 +384,18 @@ class PlaybackManager(
         val remaining = end - SystemClock.elapsedRealtime()
         if (remaining <= 0L) {
             sleepEndsAt = null
+            _sleepRemaining.value = null
             controller?.pause()
             controller?.volume = 1f
             _state.update { it.copy(sleepTimerRemainingMs = null) }
-        } else if (remaining <= 5_000L) {
-            controller?.volume = (remaining.toFloat() / 5_000f).coerceIn(0f, 1f)
+        } else {
+            val rounded = (remaining / 1_000L) * 1_000L
+            if (_sleepRemaining.value != rounded) {
+                _sleepRemaining.value = rounded
+            }
+            if (remaining <= 5_000L) {
+                controller?.volume = (remaining.toFloat() / 5_000f).coerceIn(0f, 1f)
+            }
         }
     }
 
@@ -462,6 +475,7 @@ class PlaybackManager(
         crossfadeJob?.cancel()
         crossfadeJob = null
         sleepEndsAt = null
+        _sleepRemaining.value = null
         radioJob?.cancel()
         radioJob = null
         controller?.removeListener(listener)

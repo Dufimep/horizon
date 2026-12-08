@@ -49,3 +49,19 @@ fun formatEta(seconds: Long): String {
         String.format(Locale.US, "%d dtk", rest)
     }
 }
+
+/**
+ * Compact Indonesian number used for subscriber and playlist counts.
+ * Returns null for unknown counts so callers can hide the label.
+ */
+fun formatCompactCount(value: Long): String? {
+    if (value < 0L) return null
+    return when {
+        value >= 1_000_000_000L -> trimZero(String.format(Locale.US, "%.1f", value / 1_000_000_000.0)) + " M"
+        value >= 1_000_000L -> trimZero(String.format(Locale.US, "%.1f", value / 1_000_000.0)) + " jt"
+        value >= 1_000L -> trimZero(String.format(Locale.US, "%.1f", value / 1_000.0)) + " rb"
+        else -> value.toString()
+    }
+}
+
+private fun trimZero(value: String): String = value.removeSuffix(".0")

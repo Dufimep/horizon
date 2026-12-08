@@ -81,7 +81,10 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 
 ## Fitur
 
-- Cari lagu di YouTube Music
+- Cari lagu, artis, dan playlist di YouTube Music
+- Saran pencarian langsung saat mengetik, seperti YouTube Music
+- Halaman artis dengan lagu populer, dan halaman playlist publik siapa pun
+- Simpan playlist publik ke koleksi lokal dengan satu ketukan
 - Putar audio tanpa iklan
 - Background playback + notifikasi media
 - Mini player mengambang dan layar Now Playing dengan artwork glow
@@ -90,6 +93,7 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - Rekomendasi “Untukmu” berdasarkan artis yang paling sering kamu putar
 - Favorit, playlist, dan riwayat permanen — tersimpan setelah aplikasi ditutup
 - Tambah lagu ke playlist langsung dari pemutar, lengkap dengan ubah nama dan hapus
+- Pencarian di koleksi dengan urutan Terbaru, Judul, Artis, atau Ukuran
 - Pembaruan bawaan: cek versi, unduh APK, verifikasi tanda tangan, lalu pasang
 - Lirik tersinkron dari LRCLIB: baris aktif disorot, ketuk untuk melompat, tersimpan di cache
 - Unduh lagu untuk offline: 3 unduhan paralel, resume, retry, kualitas pilihan, dan progres kecepatan
@@ -108,8 +112,8 @@ Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial 
 - v0.5: lirik tersinkron ✅
 - v0.6: unduh / offline ✅
 - v0.7: unduhan cerdas, equalizer, sleep timer, crossfade, profil & sinkronisasi ✅
-- v0.8: widget, Android Auto
-- v0.9: peningkatan offline dan lirik
+- v0.8: saran pencarian, halaman artis, playlist publik, pencarian koleksi ✅
+- v0.9: widget, Android Auto, peningkatan offline dan lirik
 - v1.0: polish
 
 ## Teknologi

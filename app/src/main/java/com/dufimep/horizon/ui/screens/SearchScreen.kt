@@ -37,6 +37,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.NorthWest
+import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,16 +65,21 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.dufimep.horizon.AppContainer
+import com.dufimep.horizon.data.remote.ArtistSummary
+import com.dufimep.horizon.data.remote.PlaylistSummary
+import com.dufimep.horizon.ui.components.Artwork
 import com.dufimep.horizon.ui.components.AuroraBackground
 import com.dufimep.horizon.ui.components.EmptyState
 import com.dufimep.horizon.ui.components.SectionHeader
 import com.dufimep.horizon.ui.components.TrackRow
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonGradients
+import com.dufimep.horizon.ui.util.formatCompactCount
 import com.dufimep.horizon.ui.viewmodel.SearchViewModel
 
 private val searchSuggestions = listOf(
@@ -105,6 +112,8 @@ fun SearchScreen(
     container: AppContainer,
     initialQuery: String,
     currentTrackId: String?,
+    onOpenArtist: (ArtistSummary) -> Unit,
+    onOpenPlaylist: (PlaylistSummary) -> Unit,
     onMessage: (String) -> Unit,
 ) {
     val viewModel: SearchViewModel = viewModel(
@@ -115,8 +124,7 @@ fun SearchScreen(
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(initialQuery) {
-        if (initialQuery.isNotBlank() && state.query != initialQuery) {
-            viewModel.updateQuery(initialQuery)
+        if (initialQuery.isNotBlank() && state.submittedQuery != initialQuery) {
             viewModel.search(initialQuery)
         }
     }
@@ -202,7 +210,7 @@ fun SearchScreen(
                     },
                     trailingIcon = {
                         if (state.query.isNotEmpty()) {
-                            IconButton(onClick = { viewModel.updateQuery("") }) {
+                            IconButton(onClick = { viewModel.clear() }) {
                                 Icon(Icons.Rounded.Close, contentDescription = "Hapus")
                             }
                         }
@@ -230,13 +238,29 @@ fun SearchScreen(
                 Spacer(Modifier.height(18.dp))
             }
 
+            val hasResults = state.songs.isNotEmpty() ||
+                state.artists.isNotEmpty() ||
+                state.playlists.isNotEmpty()
+
             when {
+                state.showSuggestions && state.suggestions.isNotEmpty() -> {
+                    item {
+                        SuggestionList(
+                            suggestions = state.suggestions,
+                            onPick = { suggestion ->
+                                focusManager.clearFocus()
+                                viewModel.selectSuggestion(suggestion)
+                            },
+                        )
+                    }
+                }
+
                 state.isLoading -> {
                     item { LoadingHeader() }
                     items(5) { SkeletonRow() }
                 }
 
-                state.error != null -> {
+                state.error != null && !hasResults -> {
                     item {
                         EmptyState(
                             icon = Icons.Rounded.WifiOff,
@@ -248,7 +272,7 @@ fun SearchScreen(
                     }
                 }
 
-                state.hasSearched && state.results.isEmpty() -> {
+                state.hasSearched && !hasResults -> {
                     item {
                         EmptyState(
                             icon = Icons.Rounded.Search,
@@ -258,10 +282,11 @@ fun SearchScreen(
                     }
                 }
 
-                state.results.isNotEmpty() -> {
+                hasResults -> {
                     item {
                         Text(
-                            text = "${state.results.size} HASIL UNTUK “${state.query.uppercase()}”",
+                            text = "${state.songs.size + state.artists.size + state.playlists.size} " +
+                                "HASIL UNTUK “${state.submittedQuery.uppercase()}”",
                             style = MaterialTheme.typography.labelSmall,
                             letterSpacing = 1.2.sp,
                             color = MaterialTheme.colorScheme.primary,
@@ -270,16 +295,64 @@ fun SearchScreen(
                             modifier = Modifier.padding(bottom = 8.dp),
                         )
                     }
-                    itemsIndexed(
-                        items = state.results,
-                        key = { _, track -> track.id },
-                    ) { index, track ->
-                        TrackRow(
-                            track = track,
-                            onClick = { viewModel.play(track) },
-                            isCurrent = track.id == currentTrackId,
-                            index = index + 1,
-                        )
+
+                    if (state.artists.isNotEmpty()) {
+                        item {
+                            SectionHeader(
+                                title = "Artis",
+                                subtitle = "Ketuk untuk melihat lagu populer",
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                items(state.artists, key = { it.id }) { artist ->
+                                    ArtistCard(
+                                        artist = artist,
+                                        onClick = { onOpenArtist(artist) },
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
+
+                    if (state.playlists.isNotEmpty()) {
+                        item {
+                            SectionHeader(
+                                title = "Playlist",
+                                subtitle = "Playlist publik dari komunitas",
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                items(state.playlists, key = { it.id }) { playlist ->
+                                    PlaylistCard(
+                                        playlist = playlist,
+                                        onClick = { onOpenPlaylist(playlist) },
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(24.dp))
+                        }
+                    }
+
+                    if (state.songs.isNotEmpty()) {
+                        item {
+                            SectionHeader(
+                                title = "Lagu",
+                                subtitle = "${state.songs.size} hasil",
+                            )
+                            Spacer(Modifier.height(8.dp))
+                        }
+                        itemsIndexed(
+                            items = state.songs,
+                            key = { _, track -> track.id },
+                        ) { index, track ->
+                            TrackRow(
+                                track = track,
+                                onClick = { viewModel.play(track) },
+                                isCurrent = track.id == currentTrackId,
+                                index = index + 1,
+                            )
+                        }
                     }
                 }
 
@@ -287,7 +360,6 @@ fun SearchScreen(
                     item {
                         DiscoverContent(
                             onSearch = { query ->
-                                viewModel.updateQuery(query)
                                 viewModel.search(query)
                                 focusManager.clearFocus()
                             },
@@ -336,6 +408,144 @@ private fun DiscoverContent(onSearch: (String) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SuggestionList(
+    suggestions: List<String>,
+    onPick: (String) -> Unit,
+) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                shape,
+            )
+            .padding(vertical = 6.dp),
+    ) {
+        suggestions.forEach { suggestion ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pressScale(onClick = { onPick(suggestion) })
+                    .padding(horizontal = 16.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = suggestion,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(10.dp))
+                Icon(
+                    imageVector = Icons.Rounded.NorthWest,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArtistCard(artist: ArtistSummary, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .width(104.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .pressScale(onClick = onClick)
+            .padding(6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Artwork(
+            url = artist.thumbnailUrl,
+            modifier = Modifier.size(88.dp),
+            cornerRadius = 44.dp,
+            iconSize = 30.dp,
+            seedKey = artist.id,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = artist.name,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        formatCompactCount(artist.subscriberCount)?.let { count ->
+            Text(
+                text = "$count subscriber",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaylistCard(playlist: PlaylistSummary, onClick: () -> Unit) {
+    val meta = listOfNotNull(
+        playlist.uploader?.takeIf { it.isNotBlank() },
+        formatCompactCount(playlist.trackCount)?.let { "$it lagu" },
+    ).joinToString(" · ")
+
+    Column(
+        modifier = Modifier
+            .width(148.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .pressScale(onClick = onClick)
+            .padding(4.dp),
+    ) {
+        Artwork(
+            url = playlist.thumbnailUrl,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp),
+            cornerRadius = 18.dp,
+            iconSize = 34.dp,
+            seedKey = playlist.id,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = playlist.name,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (meta.isNotBlank()) {
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = meta,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

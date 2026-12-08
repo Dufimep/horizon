@@ -86,7 +86,12 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.7**
+          **Fitur v0.8**
+          - Saran pencarian langsung saat mengetik, seperti YouTube Music
+          - Hasil pencarian terpisah untuk lagu, artis, dan playlist
+          - Halaman artis dengan lagu populer dan tombol putar semua
+          - Halaman playlist publik siapa pun, lengkap dengan simpan ke koleksi
+          - Pencarian dan urutan di koleksi: Terbaru, Judul, Artis, atau Ukuran
           - Unduhan lebih cepat: 3 lagu paralel, resume setelah jaringan putus, retry otomatis
           - Pilih kualitas unduhan: Hemat, Seimbang, atau Terbaik
           - Unduhan cerdas: favorit/riwayat tersimpan otomatis di Wi-Fi dengan batas penyimpanan

@@ -194,6 +194,22 @@ class LibraryRepository(context: Context) {
         return playlist
     }
 
+    /** Saves a public/remote playlist into the local library in one step. */
+    fun importPlaylist(name: String, tracks: List<Track>): Playlist {
+        val cleaned = name.trim().ifBlank { "Playlist impor" }.take(60)
+        val playlist = Playlist(
+            id = UUID.randomUUID().toString(),
+            name = cleaned,
+            tracks = tracks.distinctBy { it.id }.take(MAX_PLAYLIST_TRACKS),
+            createdAt = System.currentTimeMillis(),
+        )
+        synchronized(lock) {
+            _playlists.value = listOf(playlist) + _playlists.value
+            persistPlaylists()
+        }
+        return playlist
+    }
+
     fun renamePlaylist(playlistId: String, name: String) {
         val cleaned = name.trim().take(60)
         if (cleaned.isEmpty()) return

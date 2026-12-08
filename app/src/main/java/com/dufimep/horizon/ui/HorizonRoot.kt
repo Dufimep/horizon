@@ -41,10 +41,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.dufimep.horizon.AppContainer
 import com.dufimep.horizon.ui.components.MiniPlayer
+import com.dufimep.horizon.ui.screens.ArtistScreen
 import com.dufimep.horizon.ui.screens.HomeScreen
 import com.dufimep.horizon.ui.screens.LibraryScreen
 import com.dufimep.horizon.ui.screens.PlayerScreen
 import com.dufimep.horizon.ui.screens.PlaylistDetailScreen
+import com.dufimep.horizon.ui.screens.RemotePlaylistScreen
 import com.dufimep.horizon.ui.screens.SearchScreen
 import com.dufimep.horizon.ui.screens.SettingsScreen
 import kotlinx.coroutines.launch
@@ -57,11 +59,18 @@ object Routes {
     const val SETTINGS = "settings"
     const val PLAYER = "player"
     const val PLAYLIST_PATTERN = "playlist/{playlistId}"
+    const val ARTIST_PATTERN = "artist?url={url}"
+    const val REMOTE_PLAYLIST_PATTERN = "remotePlaylist?url={url}"
 
     fun search(query: String? = null): String =
         if (query.isNullOrBlank()) SEARCH else "search?q=${Uri.encode(query)}"
 
     fun playlist(playlistId: String): String = "playlist/${Uri.encode(playlistId)}"
+
+    fun artist(channelUrl: String): String = "artist?url=${Uri.encode(channelUrl)}"
+
+    fun remotePlaylist(playlistUrl: String): String =
+        "remotePlaylist?url=${Uri.encode(playlistUrl)}"
 }
 
 private data class NavItem(
@@ -184,6 +193,56 @@ fun HorizonRoot(container: AppContainer) {
                     container = container,
                     initialQuery = entry.arguments?.getString("q").orEmpty(),
                     currentTrackId = playerState.currentTrack?.id,
+                    onOpenArtist = { artist ->
+                        navController.navigate(Routes.artist(artist.id))
+                    },
+                    onOpenPlaylist = { playlist ->
+                        navController.navigate(Routes.remotePlaylist(playlist.id))
+                    },
+                    onMessage = { message ->
+                        scope.launch { snackbarHostState.showSnackbar(message) }
+                    },
+                )
+            }
+
+            composable(
+                route = Routes.ARTIST_PATTERN,
+                arguments = listOf(
+                    navArgument("url") {
+                        defaultValue = ""
+                        type = NavType.StringType
+                    },
+                ),
+            ) { entry ->
+                ArtistScreen(
+                    channelUrl = entry.arguments?.getString("url").orEmpty(),
+                    musicSource = container.musicSource,
+                    currentTrackId = playerState.currentTrack?.id,
+                    onBack = { navController.popBackStack() },
+                    onPlayTracks = { tracks, index ->
+                        container.playbackManager.play(tracks, index)
+                    },
+                )
+            }
+
+            composable(
+                route = Routes.REMOTE_PLAYLIST_PATTERN,
+                arguments = listOf(
+                    navArgument("url") {
+                        defaultValue = ""
+                        type = NavType.StringType
+                    },
+                ),
+            ) { entry ->
+                RemotePlaylistScreen(
+                    playlistUrl = entry.arguments?.getString("url").orEmpty(),
+                    musicSource = container.musicSource,
+                    libraryRepository = container.libraryRepository,
+                    currentTrackId = playerState.currentTrack?.id,
+                    onBack = { navController.popBackStack() },
+                    onPlayTracks = { tracks, index ->
+                        container.playbackManager.play(tracks, index)
+                    },
                     onMessage = { message ->
                         scope.launch { snackbarHostState.showSnackbar(message) }
                     },

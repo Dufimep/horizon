@@ -1,8 +1,12 @@
 package com.dufimep.horizon.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
@@ -35,12 +40,17 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,6 +65,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,9 +87,19 @@ import com.dufimep.horizon.ui.components.SectionHeader
 import com.dufimep.horizon.ui.components.TrackRow
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonGradients
+import com.dufimep.horizon.ui.util.LibrarySort
+import com.dufimep.horizon.ui.util.filterDownloads
+import com.dufimep.horizon.ui.util.filterPlaylists
+import com.dufimep.horizon.ui.util.filterTracks
 import com.dufimep.horizon.ui.util.formatBytes
 import com.dufimep.horizon.ui.util.formatEta
 import com.dufimep.horizon.ui.util.formatSpeed
+import com.dufimep.horizon.ui.util.sortDownloads
+import com.dufimep.horizon.ui.util.sortPlaylists
+import com.dufimep.horizon.ui.util.sortTracks
+import com.dufimep.horizon.ui.util.sortsForDownloads
+import com.dufimep.horizon.ui.util.sortsForPlaylists
+import com.dufimep.horizon.ui.util.sortsForTracks
 
 private enum class LibraryTab(val label: String) {
     FAVORITES("Favorit"),
@@ -113,6 +138,35 @@ fun LibraryScreen(
     var deleting by remember { mutableStateOf<Playlist?>(null) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showClearDownloadsDialog by remember { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var sortName by rememberSaveable { mutableStateOf(LibrarySort.RECENT.name) }
+
+    val availableSorts = when (selectedTab) {
+        LibraryTab.PLAYLISTS -> sortsForPlaylists()
+        LibraryTab.DOWNLOADS -> sortsForDownloads()
+        else -> sortsForTracks()
+    }
+    val activeSort = LibrarySort.entries
+        .firstOrNull { it.name == sortName && it in availableSorts }
+        ?: LibrarySort.RECENT
+
+    val visibleFavorites = remember(favorites, searchQuery, activeSort) {
+        sortTracks(filterTracks(favorites, searchQuery), activeSort)
+    }
+    val visiblePlaylists = remember(playlists, searchQuery, activeSort) {
+        sortPlaylists(filterPlaylists(playlists, searchQuery), activeSort)
+    }
+    val visibleHistory = remember(history, searchQuery, activeSort) {
+        sortTracks(filterTracks(history, searchQuery), activeSort)
+    }
+    val visibleDownloads = remember(downloads, searchQuery, activeSort) {
+        sortDownloads(filterDownloads(downloads, searchQuery), activeSort)
+    }
+    val favoriteIds = remember(favorites) { favorites.map { it.id }.toSet() }
+
+    fun clearSearch() {
+        searchQuery = ""
+    }
 
     Box(
         modifier = Modifier
@@ -161,11 +215,27 @@ fun LibraryScreen(
                     selected = selectedTab,
                     onSelect = { selectedTabName = it.name },
                 )
+                Spacer(Modifier.height(14.dp))
+                LibrarySearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    placeholder = when (selectedTab) {
+                        LibraryTab.FAVORITES -> "Cari favorit"
+                        LibraryTab.PLAYLISTS -> "Cari playlist"
+                        LibraryTab.HISTORY -> "Cari di riwayat"
+                        LibraryTab.DOWNLOADS -> "Cari unduhan"
+                    },
+                    sort = activeSort,
+                    sorts = availableSorts,
+                    onSortChange = { sortName = it.name },
+                )
             }
 
             when (selectedTab) {
                 LibraryTab.FAVORITES -> favoriteItems(
-                    favorites = favorites,
+                    favorites = visibleFavorites,
+                    searchQuery = searchQuery,
+                    onClearQuery = ::clearSearch,
                     currentTrackId = currentTrackId,
                     libraryRepository = libraryRepository,
                     onPlayTracks = onPlayTracks,
@@ -173,7 +243,9 @@ fun LibraryScreen(
                 )
 
                 LibraryTab.PLAYLISTS -> playlistItems(
-                    playlists = playlists,
+                    playlists = visiblePlaylists,
+                    searchQuery = searchQuery,
+                    onClearQuery = ::clearSearch,
                     onOpenPlaylist = onOpenPlaylist,
                     onCreate = {
                         createName = ""
@@ -187,8 +259,10 @@ fun LibraryScreen(
                 )
 
                 LibraryTab.HISTORY -> historyItems(
-                    history = history,
-                    favoriteIds = favorites.map { it.id }.toSet(),
+                    history = visibleHistory,
+                    searchQuery = searchQuery,
+                    onClearQuery = ::clearSearch,
+                    favoriteIds = favoriteIds,
                     currentTrackId = currentTrackId,
                     libraryRepository = libraryRepository,
                     onPlayTracks = onPlayTracks,
@@ -197,7 +271,9 @@ fun LibraryScreen(
                 )
 
                 LibraryTab.DOWNLOADS -> downloadItems(
-                    downloads = downloads,
+                    downloads = visibleDownloads,
+                    searchQuery = searchQuery,
+                    onClearQuery = ::clearSearch,
                     active = activeDownloads,
                     queuedCount = queuedIds.size,
                     failed = failedTracks,
@@ -316,6 +392,8 @@ fun LibraryScreen(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.favoriteItems(
     favorites: List<Track>,
+    searchQuery: String,
+    onClearQuery: () -> Unit,
     currentTrackId: String?,
     libraryRepository: LibraryRepository,
     onPlayTracks: (List<Track>, Int) -> Unit,
@@ -340,13 +418,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.favoriteItems(
 
     if (favorites.isEmpty()) {
         item {
-            EmptyState(
-                icon = Icons.Rounded.Favorite,
-                title = "Belum ada favorit",
-                body = "Ketuk ikon hati di pemutar atau di daftar lagu untuk menyimpannya di sini.",
-                actionLabel = "Cari musik",
-                onAction = onOpenSearch,
-            )
+            if (searchQuery.isBlank()) {
+                EmptyState(
+                    icon = Icons.Rounded.Favorite,
+                    title = "Belum ada favorit",
+                    body = "Ketuk ikon hati di pemutar atau di daftar lagu untuk menyimpannya di sini.",
+                    actionLabel = "Cari musik",
+                    onAction = onOpenSearch,
+                )
+            } else {
+                NoResultsState(query = searchQuery, onClear = onClearQuery)
+            }
         }
     } else {
         itemsIndexed(
@@ -371,6 +453,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.favoriteItems(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.playlistItems(
     playlists: List<Playlist>,
+    searchQuery: String,
+    onClearQuery: () -> Unit,
     onOpenPlaylist: (String) -> Unit,
     onCreate: () -> Unit,
     onRename: (Playlist) -> Unit,
@@ -393,13 +477,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.playlistItems(
 
     if (playlists.isEmpty()) {
         item {
-            EmptyState(
-                icon = Icons.Rounded.PlaylistPlay,
-                title = "Belum ada playlist",
-                body = "Buat playlist untuk mengelompokkan lagu favoritmu, lalu tambahkan dari pemutar.",
-                actionLabel = "Buat playlist",
-                onAction = onCreate,
-            )
+            if (searchQuery.isBlank()) {
+                EmptyState(
+                    icon = Icons.Rounded.PlaylistPlay,
+                    title = "Belum ada playlist",
+                    body = "Buat playlist untuk mengelompokkan lagu favoritmu, lalu tambahkan dari pemutar.",
+                    actionLabel = "Buat playlist",
+                    onAction = onCreate,
+                )
+            } else {
+                NoResultsState(query = searchQuery, onClear = onClearQuery)
+            }
         }
     } else {
         items(
@@ -418,6 +506,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.playlistItems(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.historyItems(
     history: List<Track>,
+    searchQuery: String,
+    onClearQuery: () -> Unit,
     favoriteIds: Set<String>,
     currentTrackId: String?,
     libraryRepository: LibraryRepository,
@@ -442,13 +532,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.historyItems(
 
     if (history.isEmpty()) {
         item {
-            EmptyState(
-                icon = Icons.Rounded.History,
-                title = "Riwayat masih kosong",
-                body = "Lagu yang kamu putar akan tersimpan di sini, bahkan setelah aplikasi ditutup.",
-                actionLabel = "Cari musik",
-                onAction = onOpenSearch,
-            )
+            if (searchQuery.isBlank()) {
+                EmptyState(
+                    icon = Icons.Rounded.History,
+                    title = "Riwayat masih kosong",
+                    body = "Lagu yang kamu putar akan tersimpan di sini, bahkan setelah aplikasi ditutup.",
+                    actionLabel = "Cari musik",
+                    onAction = onOpenSearch,
+                )
+            } else {
+                NoResultsState(query = searchQuery, onClear = onClearQuery)
+            }
         }
     } else {
         itemsIndexed(
@@ -473,6 +567,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.historyItems(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
     downloads: List<DownloadEntry>,
+    searchQuery: String,
+    onClearQuery: () -> Unit,
     active: List<DownloadProgress>,
     queuedCount: Int,
     failed: List<Track>,
@@ -498,6 +594,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
         SectionHeader(
             title = "Unduhan",
             subtitle = when {
+                searchQuery.isNotBlank() ->
+                    "${downloads.size} hasil · ${formatBytes(totalSize)}"
                 downloads.isEmpty() && active.isEmpty() -> "Belum ada lagu offline"
                 else -> "${downloads.size} lagu · ${formatBytes(totalSize)}"
             },
@@ -600,14 +698,20 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
     }
 
     if (downloads.isEmpty()) {
-        item {
-            EmptyState(
-                icon = Icons.Rounded.Download,
-                title = "Belum ada unduhan",
-                body = "Ketuk ikon unduh di pemutar untuk menyimpan lagu dan memutarnya tanpa internet.",
-                actionLabel = "Cari musik",
-                onAction = onOpenSearch,
-            )
+        if (searchQuery.isNotBlank()) {
+            item {
+                NoResultsState(query = searchQuery, onClear = onClearQuery)
+            }
+        } else if (active.isEmpty() && queuedCount == 0 && failed.isEmpty()) {
+            item {
+                EmptyState(
+                    icon = Icons.Rounded.Download,
+                    title = "Belum ada unduhan",
+                    body = "Ketuk ikon unduh di pemutar untuk menyimpan lagu dan memutarnya tanpa internet.",
+                    actionLabel = "Cari musik",
+                    onAction = onOpenSearch,
+                )
+            }
         }
     } else {
         itemsIndexed(
@@ -839,6 +943,136 @@ private fun DownloadErrorBanner(
             )
         }
     }
+}
+
+@Composable
+private fun LibrarySearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    sort: LibrarySort,
+    sorts: List<LibrarySort>,
+    onSortChange: (LibrarySort) -> Unit,
+) {
+    var sortOpen by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                RoundedCornerShape(18.dp),
+            ),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                modifier = Modifier.size(19.dp),
+            )
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 10.dp, vertical = 14.dp)
+                    .semantics { contentDescription = placeholder },
+                decorationBox = { inner ->
+                    Box(contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = placeholder,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                    alpha = 0.7f,
+                                ),
+                            )
+                        }
+                        inner()
+                    }
+                },
+            )
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Hapus pencarian",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            Box {
+                IconButton(onClick = { sortOpen = true }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Sort,
+                        contentDescription = "Urutkan",
+                        tint = if (sort == LibrarySort.RECENT) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                DropdownMenu(
+                    expanded = sortOpen,
+                    onDismissRequest = { sortOpen = false },
+                ) {
+                    sorts.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option.label) },
+                            onClick = {
+                                onSortChange(option)
+                                sortOpen = false
+                            },
+                            trailingIcon = {
+                                if (option == sort) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoResultsState(
+    query: String,
+    onClear: () -> Unit,
+) {
+    EmptyState(
+        icon = Icons.Rounded.SearchOff,
+        title = "Tidak ditemukan",
+        body = "Tidak ada hasil untuk \"$query\". Coba kata kunci lain.",
+        actionLabel = "Hapus pencarian",
+        onAction = onClear,
+    )
 }
 
 @Composable

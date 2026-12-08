@@ -230,11 +230,11 @@ fun AudioSettingsSection(
         initialValue = 0,
     )
     val eqState by equalizerController.state.collectAsStateWithLifecycle()
-    val playerState by playbackManager.state.collectAsStateWithLifecycle()
+    val sleepTimer by playbackManager.sleepRemaining.collectAsStateWithLifecycle()
     var showEqualizer by remember { mutableStateOf(false) }
     var showSleep by remember { mutableStateOf(false) }
 
-    val sleepRemaining = playerState.sleepTimerRemainingMs
+    val sleepRemaining = sleepTimer
 
     Spacer(Modifier.height(26.dp))
     SectionHeader(

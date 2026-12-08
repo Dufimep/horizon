@@ -38,4 +38,14 @@ class FormatTest {
         assertEquals("45 dtk", formatEta(45L))
         assertEquals("1 mnt 30 dtk", formatEta(90L))
     }
+
+    @Test
+    fun formatsCompactCounts() {
+        assertEquals(null, formatCompactCount(-1L))
+        assertEquals("999", formatCompactCount(999L))
+        assertEquals("1 rb", formatCompactCount(1_000L))
+        assertEquals("1.2 rb", formatCompactCount(1_200L))
+        assertEquals("1.5 jt", formatCompactCount(1_500_000L))
+        assertEquals("2 M", formatCompactCount(2_000_000_000L))
+    }
 }
