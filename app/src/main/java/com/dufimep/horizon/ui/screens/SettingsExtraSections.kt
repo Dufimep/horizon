@@ -28,10 +28,13 @@ import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.HighQuality
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -71,8 +74,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dufimep.horizon.data.DownloadQuality
 import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.SyncRepository
+import com.dufimep.horizon.data.lyrics.LyricsRepository
 import com.dufimep.horizon.playback.EqualizerController
 import com.dufimep.horizon.playback.PlaybackManager
+import com.dufimep.horizon.settings.LyricsLanguage
 import com.dufimep.horizon.settings.SettingsRepository
 import com.dufimep.horizon.settings.SmartDownloadMode
 import com.dufimep.horizon.ui.components.SectionHeader
@@ -218,6 +223,121 @@ fun DownloadSettingsSection(
             Spacer(Modifier.height(6.dp))
         }
     }
+}
+
+@Composable
+fun LyricsSettingsSection(
+    settingsRepository: SettingsRepository,
+    lyricsRepository: LyricsRepository,
+) {
+    val language by settingsRepository.lyricsLanguage.collectAsStateWithLifecycle(
+        initialValue = LyricsLanguage.ORIGINAL,
+    )
+    val showOriginal by settingsRepository.lyricsShowOriginal.collectAsStateWithLifecycle(
+        initialValue = true,
+    )
+    val romanize by settingsRepository.lyricsRomanize.collectAsStateWithLifecycle(
+        initialValue = false,
+    )
+    val autoFetch by settingsRepository.lyricsAutoFetch.collectAsStateWithLifecycle(
+        initialValue = true,
+    )
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    Spacer(Modifier.height(26.dp))
+    SectionHeader(
+        title = "Lirik",
+        subtitle = "Deteksi otomatis, terjemahan, dan bahasa",
+    )
+    Spacer(Modifier.height(12.dp))
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                RoundedCornerShape(24.dp),
+            ),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.padding(vertical = 4.dp)) {
+            ExtraRow(
+                icon = Icons.Rounded.Lyrics,
+                title = "Bahasa lirik",
+                subtitle = if (language == LyricsLanguage.ORIGINAL) {
+                    "Lirik asli tanpa terjemahan"
+                } else {
+                    "Terjemahkan otomatis ke ${language.label}"
+                },
+            )
+            ChoiceRow(
+                options = LyricsLanguage.entries.map { it.label to (it == language) },
+                onSelect = { index ->
+                    scope.launch {
+                        settingsRepository.setLyricsLanguage(LyricsLanguage.entries[index])
+                    }
+                },
+            )
+            Divider()
+
+            ExtraToggleRow(
+                icon = Icons.Rounded.Translate,
+                title = "Tampilkan teks asli",
+                subtitle = "Tampilkan lirik asli bersama terjemahannya",
+                checked = showOriginal,
+                onCheckedChange = { enabled ->
+                    scope.launch { settingsRepository.setLyricsShowOriginal(enabled) }
+                },
+            )
+            Divider()
+
+            ExtraToggleRow(
+                icon = Icons.Rounded.AutoAwesome,
+                title = "Romanisasi",
+                subtitle = "Cara baca untuk lagu Jepang, Korea, dan Mandarin",
+                checked = romanize,
+                onCheckedChange = { enabled ->
+                    scope.launch { settingsRepository.setLyricsRomanize(enabled) }
+                },
+            )
+            Divider()
+
+            ExtraToggleRow(
+                icon = Icons.Rounded.Cloud,
+                title = "Deteksi otomatis",
+                subtitle = "Cari lirik lagu berikutnya di latar belakang",
+                checked = autoFetch,
+                onCheckedChange = { enabled ->
+                    scope.launch { settingsRepository.setLyricsAutoFetch(enabled) }
+                },
+            )
+            Divider()
+
+            ExtraRow(
+                icon = Icons.Rounded.RestartAlt,
+                title = "Bersihkan cache lirik",
+                subtitle = "Ambil ulang lirik dan terjemahan dari awal",
+                onClick = {
+                    lyricsRepository.clearCache()
+                    Toast.makeText(
+                        context,
+                        "Cache lirik dibersihkan.",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                },
+            )
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        text = "Terjemahan mesin membutuhkan internet dan bisa kurang akurat. " +
+            "Lirik dari NetEase dipakai saat LRCLIB tidak punya hasil.",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
 }
 
 @Composable

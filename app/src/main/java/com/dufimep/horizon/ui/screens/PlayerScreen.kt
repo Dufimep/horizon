@@ -98,6 +98,8 @@ import com.dufimep.horizon.data.lyrics.LyricsRepository
 import com.dufimep.horizon.data.lyrics.LyricsResult
 import com.dufimep.horizon.playback.PlayerUiState
 import com.dufimep.horizon.playback.QueueEntry
+import com.dufimep.horizon.settings.LyricsLanguage
+import com.dufimep.horizon.settings.SettingsRepository
 import com.dufimep.horizon.ui.components.Artwork
 import com.dufimep.horizon.ui.components.EqualizerBars
 import com.dufimep.horizon.ui.components.HighResImage
@@ -121,6 +123,7 @@ fun PlayerScreen(
     libraryRepository: LibraryRepository,
     lyricsRepository: LyricsRepository,
     downloadRepository: DownloadRepository,
+    settingsRepository: SettingsRepository,
     onBack: () -> Unit,
     onToggle: () -> Unit,
     onNext: () -> Unit,
@@ -151,6 +154,18 @@ fun PlayerScreen(
     val activeDownloads by downloadRepository.active.collectAsStateWithLifecycle()
     val queuedIds by downloadRepository.queuedIds.collectAsStateWithLifecycle()
     val downloadError by downloadRepository.error.collectAsStateWithLifecycle()
+    val lyricsLanguage by settingsRepository.lyricsLanguage.collectAsStateWithLifecycle(
+        initialValue = LyricsLanguage.ORIGINAL,
+    )
+    val lyricsShowOriginal by settingsRepository.lyricsShowOriginal.collectAsStateWithLifecycle(
+        initialValue = true,
+    )
+    val lyricsRomanize by settingsRepository.lyricsRomanize.collectAsStateWithLifecycle(
+        initialValue = false,
+    )
+    val lyricsAutoFetch by settingsRepository.lyricsAutoFetch.collectAsStateWithLifecycle(
+        initialValue = true,
+    )
     val isFavorite = track != null && favorites.any { it.id == track.id }
     val downloadEntry = track?.let { current -> downloads.firstOrNull { it.track.id == current.id } }
     val trackDownloadProgress = activeDownloads.firstOrNull { it.trackId == track?.id }
@@ -167,15 +182,34 @@ fun PlayerScreen(
     }
     var lyricsAttempt by remember(track?.id) { mutableIntStateOf(0) }
 
-    LaunchedEffect(track?.id, lyricsAttempt) {
+    LaunchedEffect(track?.id, lyricsAttempt, lyricsLanguage) {
         val current = track ?: return@LaunchedEffect
         lyricsState = LyricsUiState.Loading
-        lyricsState = when (val result = lyricsRepository.load(current)) {
+        lyricsState = when (val result = lyricsRepository.load(current, lyricsLanguage)) {
             is LyricsResult.Found -> LyricsUiState.Ready(result.lyrics)
             LyricsResult.NotFound -> LyricsUiState.Unavailable(
                 "Lirik untuk lagu ini belum ada di database.",
             )
             is LyricsResult.Error -> LyricsUiState.Unavailable(result.message)
+        }
+    }
+
+    LaunchedEffect(state.currentIndex, state.queue, lyricsAutoFetch, lyricsLanguage) {
+        if (!lyricsAutoFetch) return@LaunchedEffect
+        val upcoming = state.queue
+            .drop(state.currentIndex + 1)
+            .take(2)
+            .map { entry ->
+                Track(
+                    id = entry.mediaId,
+                    title = entry.title,
+                    artist = entry.artist,
+                    durationMs = 0L,
+                    thumbnailUrl = entry.artworkUrl,
+                )
+            }
+        upcoming.forEach { upcomingTrack ->
+            lyricsRepository.prefetch(upcomingTrack)
         }
     }
 
@@ -295,6 +329,7 @@ fun PlayerScreen(
             LyricsPreview(
                 state = lyricsState,
                 positionMs = state.positionMs,
+                translationLanguage = lyricsLanguage,
                 onClick = { showLyrics = true },
             )
 
@@ -796,6 +831,9 @@ fun PlayerScreen(
                 LyricsSheet(
                     track = track,
                     state = lyricsState,
+                    translationLanguage = lyricsLanguage,
+                    showOriginal = lyricsShowOriginal,
+                    showRomanization = lyricsRomanize,
                     positionMs = state.positionMs,
                     durationMs = state.durationMs,
                     isPlaying = state.isPlaying,
@@ -860,6 +898,7 @@ private fun PlayerTopBar(
 private fun LyricsPreview(
     state: LyricsUiState,
     positionMs: Long,
+    translationLanguage: LyricsLanguage,
     onClick: () -> Unit,
 ) {
     val label: String
@@ -875,15 +914,19 @@ private fun LyricsPreview(
         }
         is LyricsUiState.Ready -> {
             label = if (state.lyrics.synced) "LIRIK TERSINKRON" else "LIRIK"
-            line = if (state.lyrics.synced) {
+            val activeLine = if (state.lyrics.synced) {
                 val active = state.lyrics.lines
                     .indexOfLast { it.startMs <= positionMs }
-                state.lyrics.lines
-                    .getOrNull(if (active >= 0) active else 0)
-                    ?.text
-                    .orEmpty()
+                state.lyrics.lines.getOrNull(if (active >= 0) active else 0)
             } else {
-                state.lyrics.lines.firstOrNull()?.text.orEmpty()
+                state.lyrics.lines.firstOrNull()
+            }
+            val translated = translationLanguage != LyricsLanguage.ORIGINAL &&
+                !activeLine?.translation.isNullOrBlank()
+            line = if (translated) {
+                activeLine?.translation.orEmpty()
+            } else {
+                activeLine?.text.orEmpty()
             }
         }
     }

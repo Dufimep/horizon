@@ -5,12 +5,94 @@ import java.util.Locale
 data class LyricLine(
     val startMs: Long,
     val text: String,
+    val translation: String? = null,
+    val romanization: String? = null,
 )
 
 data class Lyrics(
     val lines: List<LyricLine>,
     val synced: Boolean,
-)
+    val languageCode: String? = null,
+    val source: String = "LRCLIB",
+    val providerTranslationLanguage: String? = null,
+    val machineTranslated: Boolean = false,
+    val translationFailed: Boolean = false,
+) {
+    val languageLabel: String?
+        get() = LyricsLanguageDetector.label(languageCode)
+}
+
+/**
+ * Lightweight script detection so the UI can show "Jepang", "Korea", etc. and
+ * so we do not translate lyrics that are already in the target language.
+ */
+object LyricsLanguageDetector {
+    private val INDONESIAN_WORDS = setOf(
+        "yang", "dan", "aku", "kamu", "kau", "tidak", "tak", "cinta", "untuk",
+        "dengan", "ini", "itu", "dari", "kita", "mereka", "sudah", "masih",
+        "jangan", "bila", "karena", "saja", "bisa", "ingin", "hati", "di", "ke",
+        "ku", "mu", "lah", "kah", "pun", "ada", "kau", "sayang", "rindu",
+    )
+    private val ENGLISH_WORDS = setOf(
+        "the", "you", "and", "to", "of", "in", "is", "my", "i", "me", "we",
+        "love", "dont", "can't", "cant", "never", "just", "be", "that", "it",
+        "your", "with", "on", "for", "not", "all", "when", "so", "are", "was",
+    )
+
+    fun detect(raw: String): String? {
+        val text = raw.lowercase(Locale.ROOT)
+        if (text.isBlank()) return null
+        val hangul = text.count { it in '\uAC00'..'\uD7A3' || it in '\u1100'..'\u11FF' }
+        val kana = text.count { it in '\u3040'..'\u30FF' }
+        val han = text.count { it in '\u4E00'..'\u9FFF' }
+        val cyrillic = text.count { it in '\u0400'..'\u04FF' }
+        val arabic = text.count { it in '\u0600'..'\u06FF' }
+        val thai = text.count { it in '\u0E00'..'\u0E7F' }
+        val devanagari = text.count { it in '\u0900'..'\u097F' }
+        val hebrew = text.count { it in '\u0590'..'\u05FF' }
+        val greek = text.count { it in '\u0370'..'\u03FF' }
+
+        return when {
+            hangul > 2 -> "ko"
+            kana > 2 || (han > 2 && kana > 0) -> "ja"
+            han > 4 -> "zh"
+            cyrillic > 4 -> "ru"
+            arabic > 4 -> "ar"
+            thai > 4 -> "th"
+            devanagari > 4 -> "hi"
+            hebrew > 4 -> "he"
+            greek > 4 -> "el"
+            else -> detectLatin(text)
+        }
+    }
+
+    private fun detectLatin(text: String): String? {
+        val words = Regex("""[a-z']+""").findAll(text).map { it.value }.toList()
+        if (words.isEmpty()) return null
+        val indonesian = words.count { it in INDONESIAN_WORDS }
+        val english = words.count { it in ENGLISH_WORDS }
+        return when {
+            indonesian >= 2 && indonesian > english -> "id"
+            english >= 2 && english > indonesian -> "en"
+            else -> null
+        }
+    }
+
+    fun label(code: String?): String? = when (code) {
+        "id" -> "Indonesia"
+        "en" -> "Inggris"
+        "ja" -> "Jepang"
+        "ko" -> "Korea"
+        "zh" -> "Mandarin"
+        "ru" -> "Rusia"
+        "ar" -> "Arab"
+        "th" -> "Thailand"
+        "hi" -> "Hindi"
+        "he" -> "Ibrani"
+        "el" -> "Yunani"
+        else -> null
+    }
+}
 
 /**
  * Parses LRC text (the format used by LRCLIB) into timestamped lines.

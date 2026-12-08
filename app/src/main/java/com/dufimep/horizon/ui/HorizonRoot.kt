@@ -291,6 +291,7 @@ fun HorizonRoot(container: AppContainer) {
                     downloadRepository = container.downloadRepository,
                     syncRepository = container.syncRepository,
                     equalizerController = container.equalizerController,
+                    lyricsRepository = container.lyricsRepository,
                 )
             }
 
@@ -314,6 +315,7 @@ fun HorizonRoot(container: AppContainer) {
                     libraryRepository = container.libraryRepository,
                     lyricsRepository = container.lyricsRepository,
                     downloadRepository = container.downloadRepository,
+                    settingsRepository = container.settingsRepository,
                     onBack = { navController.popBackStack() },
                     onToggle = container.playbackManager::toggle,
                     onNext = container.playbackManager::next,

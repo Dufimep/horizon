@@ -44,6 +44,10 @@ class SettingsRepository(
     private val appFontKey = stringPreferencesKey("app_font")
     private val appTextSizeKey = stringPreferencesKey("app_text_size")
     private val appAccentKey = stringPreferencesKey("app_accent")
+    private val lyricsLanguageKey = stringPreferencesKey("lyrics_language")
+    private val lyricsShowOriginalKey = booleanPreferencesKey("lyrics_show_original")
+    private val lyricsRomanizeKey = booleanPreferencesKey("lyrics_romanize")
+    private val lyricsAutoFetchKey = booleanPreferencesKey("lyrics_auto_fetch")
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
@@ -75,6 +79,39 @@ class SettingsRepository(
     val autoRadio: Flow<Boolean> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { preferences -> preferences[autoRadioKey] ?: true }
+
+    val lyricsLanguage: Flow<LyricsLanguage> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            LyricsLanguage.entries.firstOrNull {
+                it.name == preferences[lyricsLanguageKey]
+            } ?: LyricsLanguage.ORIGINAL
+        }
+
+    val lyricsShowOriginal: Flow<Boolean> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences -> preferences[lyricsShowOriginalKey] ?: true }
+
+    val lyricsRomanize: Flow<Boolean> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences -> preferences[lyricsRomanizeKey] ?: false }
+
+    val lyricsAutoFetch: Flow<Boolean> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences -> preferences[lyricsAutoFetchKey] ?: true }
+
+    val lyricsSettings: Flow<LyricsSettings> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            LyricsSettings(
+                language = LyricsLanguage.entries.firstOrNull {
+                    it.name == preferences[lyricsLanguageKey]
+                } ?: LyricsLanguage.ORIGINAL,
+                showOriginal = preferences[lyricsShowOriginalKey] ?: true,
+                romanize = preferences[lyricsRomanizeKey] ?: false,
+                autoFetch = preferences[lyricsAutoFetchKey] ?: true,
+            )
+        }
 
     val autoUpdateCheck: Flow<Boolean> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
@@ -143,6 +180,30 @@ class SettingsRepository(
     suspend fun setAutoRadio(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[autoRadioKey] = enabled
+        }
+    }
+
+    suspend fun setLyricsLanguage(language: LyricsLanguage) {
+        context.dataStore.edit { preferences ->
+            preferences[lyricsLanguageKey] = language.name
+        }
+    }
+
+    suspend fun setLyricsShowOriginal(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[lyricsShowOriginalKey] = enabled
+        }
+    }
+
+    suspend fun setLyricsRomanize(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[lyricsRomanizeKey] = enabled
+        }
+    }
+
+    suspend fun setLyricsAutoFetch(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[lyricsAutoFetchKey] = enabled
         }
     }
 

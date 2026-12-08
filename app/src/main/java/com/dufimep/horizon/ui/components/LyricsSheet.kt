@@ -64,7 +64,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dufimep.horizon.data.Track
+import com.dufimep.horizon.data.lyrics.LyricLine
 import com.dufimep.horizon.data.lyrics.Lyrics
+import com.dufimep.horizon.settings.LyricsLanguage
 import com.dufimep.horizon.ui.theme.HorizonGradients
 import com.dufimep.horizon.ui.util.formatDuration
 
@@ -81,6 +83,9 @@ private val SheetMuted = Color(0xFFBEB7D4)
 fun LyricsSheet(
     track: Track,
     state: LyricsUiState,
+    translationLanguage: LyricsLanguage,
+    showOriginal: Boolean,
+    showRomanization: Boolean,
     positionMs: Long,
     durationMs: Long,
     isPlaying: Boolean,
@@ -94,6 +99,17 @@ fun LyricsSheet(
     onRetry: () -> Unit,
     onClose: () -> Unit,
 ) {
+    val readyLyrics = (state as? LyricsUiState.Ready)?.lyrics
+    val sourceLine = readyLyrics?.let { lyrics ->
+        buildList {
+            add(lyrics.source)
+            lyrics.languageLabel?.let(::add)
+            if (lyrics.machineTranslated) {
+                add("diterjemahkan ke ${translationLanguage.label}")
+            }
+        }.joinToString(" · ")
+    }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -133,6 +149,16 @@ fun LyricsSheet(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    sourceLine?.let { line ->
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = line,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.78f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
                 Spacer(Modifier.width(10.dp))
                 SheetCircleButton(
@@ -181,10 +207,18 @@ fun LyricsSheet(
                         SyncedLyrics(
                             lyrics = state.lyrics,
                             positionMs = positionMs,
+                            translationLanguage = translationLanguage,
+                            showOriginal = showOriginal,
+                            showRomanization = showRomanization,
                             onSeek = onSeek,
                         )
                     } else {
-                        PlainLyrics(lyrics = state.lyrics)
+                        PlainLyrics(
+                            lyrics = state.lyrics,
+                            translationLanguage = translationLanguage,
+                            showOriginal = showOriginal,
+                            showRomanization = showRomanization,
+                        )
                     }
                 }
             }
@@ -206,11 +240,21 @@ fun LyricsSheet(
 
             Spacer(Modifier.height(8.dp))
 
+            if (readyLyrics?.translationFailed == true) {
+                Text(
+                    text = "Terjemahan belum tersedia. Ketuk coba lagi nanti.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SheetMuted.copy(alpha = 0.75f),
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(bottom = 4.dp),
+                )
+            }
+
             Text(
-                text = if (state is LyricsUiState.Ready) {
-                    "Sumber lirik: LRCLIB"
-                } else {
-                    "Horizon · lirik komunitas"
+                text = when {
+                    readyLyrics != null -> "Sumber lirik: ${readyLyrics.source} · Horizon"
+                    else -> "Horizon · lirik komunitas"
                 },
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 0.sp,
@@ -321,6 +365,9 @@ private fun SheetCircleButton(
 private fun SyncedLyrics(
     lyrics: Lyrics,
     positionMs: Long,
+    translationLanguage: LyricsLanguage,
+    showOriginal: Boolean,
+    showRomanization: Boolean,
     onSeek: (Long) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -354,8 +401,15 @@ private fun SyncedLyrics(
                 items = lyrics.lines,
                 key = { index, _ -> index },
             ) { index, line ->
+                val (primary, secondary) = lyricDisplayTexts(
+                    line = line,
+                    translationLanguage = translationLanguage,
+                    showOriginal = showOriginal,
+                    showRomanization = showRomanization,
+                )
                 LyricLineItem(
-                    text = line.text,
+                    text = primary,
+                    secondary = secondary,
                     active = index == activeIndex,
                     onClick = { onSeek(line.startMs) },
                 )
@@ -367,6 +421,7 @@ private fun SyncedLyrics(
 @Composable
 private fun LyricLineItem(
     text: String,
+    secondary: String?,
     active: Boolean,
     onClick: () -> Unit,
 ) {
@@ -385,10 +440,11 @@ private fun LyricLineItem(
                 alpha = 0.42f + 0.58f * emphasis
             }
             .padding(vertical = 7.dp, horizontal = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         Box(
             modifier = Modifier
+                .padding(top = 5.dp)
                 .width(3.dp)
                 .height(20.dp)
                 .clip(RoundedCornerShape(50))
@@ -397,26 +453,61 @@ private fun LyricLineItem(
                 ),
         )
         Spacer(Modifier.width(12.dp))
-        Text(
-            text = text,
-            textAlign = TextAlign.Start,
-            style = if (active) {
-                MaterialTheme.typography.headlineSmall
-            } else {
-                MaterialTheme.typography.titleLarge
-            },
-            fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
-            color = if (active) {
-                Color.White
-            } else {
-                Color.White.copy(alpha = 0.78f)
-            },
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = text,
+                textAlign = TextAlign.Start,
+                style = if (active) {
+                    MaterialTheme.typography.headlineSmall
+                } else {
+                    MaterialTheme.typography.titleLarge
+                },
+                fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold,
+                color = if (active) {
+                    Color.White
+                } else {
+                    Color.White.copy(alpha = 0.78f)
+                },
+            )
+            secondary?.let { line ->
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SheetMuted.copy(alpha = if (active) 0.92f else 0.6f),
+                )
+            }
+        }
     }
 }
 
+private fun lyricDisplayTexts(
+    line: LyricLine,
+    translationLanguage: LyricsLanguage,
+    showOriginal: Boolean,
+    showRomanization: Boolean,
+): Pair<String, String?> {
+    val translated = translationLanguage != LyricsLanguage.ORIGINAL &&
+        !line.translation.isNullOrBlank()
+    val primary = if (translated && !showOriginal) {
+        line.translation!!
+    } else {
+        line.text
+    }
+    val secondary = buildList {
+        if (translated && showOriginal) line.translation?.let(::add)
+        if (showRomanization) line.romanization?.let(::add)
+    }.joinToString(" · ").takeIf { it.isNotBlank() }
+    return primary to secondary
+}
+
 @Composable
-private fun PlainLyrics(lyrics: Lyrics) {
+private fun PlainLyrics(
+    lyrics: Lyrics,
+    translationLanguage: LyricsLanguage,
+    showOriginal: Boolean,
+    showRomanization: Boolean,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 16.dp, bottom = 20.dp),
@@ -426,11 +517,27 @@ private fun PlainLyrics(lyrics: Lyrics) {
             items = lyrics.lines,
             key = { index, _ -> index },
         ) { _, line ->
-            Text(
-                text = line.text,
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.82f),
+            val (primary, secondary) = lyricDisplayTexts(
+                line = line,
+                translationLanguage = translationLanguage,
+                showOriginal = showOriginal,
+                showRomanization = showRomanization,
             )
+            Column {
+                Text(
+                    text = primary,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White.copy(alpha = 0.82f),
+                )
+                secondary?.let { extra ->
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = extra,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SheetMuted.copy(alpha = 0.7f),
+                    )
+                }
+            }
         }
     }
 }

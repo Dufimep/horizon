@@ -68,6 +68,7 @@ import com.dufimep.horizon.BuildConfig
 import com.dufimep.horizon.R
 import com.dufimep.horizon.data.DownloadRepository
 import com.dufimep.horizon.data.SyncRepository
+import com.dufimep.horizon.data.lyrics.LyricsRepository
 import com.dufimep.horizon.playback.EqualizerController
 import com.dufimep.horizon.playback.PlaybackManager
 import com.dufimep.horizon.settings.AppAccent
@@ -94,6 +95,7 @@ fun SettingsScreen(
     downloadRepository: DownloadRepository,
     syncRepository: SyncRepository,
     equalizerController: EqualizerController,
+    lyricsRepository: LyricsRepository,
 ) {
     val themeMode by settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val appFont by settingsRepository.appFont.collectAsState(initial = AppFont.JAKARTA)
@@ -208,6 +210,13 @@ fun SettingsScreen(
                         onCheckedChange = playbackManager::setAutoplay,
                     )
                 }
+            }
+
+            item {
+                LyricsSettingsSection(
+                    settingsRepository = settingsRepository,
+                    lyricsRepository = lyricsRepository,
+                )
             }
 
             item {
