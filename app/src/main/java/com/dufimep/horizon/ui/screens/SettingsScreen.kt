@@ -63,6 +63,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dufimep.horizon.BuildConfig
 import com.dufimep.horizon.R
+import com.dufimep.horizon.data.DownloadRepository
+import com.dufimep.horizon.data.SyncRepository
+import com.dufimep.horizon.playback.EqualizerController
 import com.dufimep.horizon.playback.PlaybackManager
 import com.dufimep.horizon.settings.SettingsRepository
 import com.dufimep.horizon.settings.ThemeMode
@@ -82,6 +85,9 @@ fun SettingsScreen(
     settingsRepository: SettingsRepository,
     playbackManager: PlaybackManager,
     updateRepository: UpdateRepository,
+    downloadRepository: DownloadRepository,
+    syncRepository: SyncRepository,
+    equalizerController: EqualizerController,
 ) {
     val themeMode by settingsRepository.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val autoRadio by settingsRepository.autoRadio.collectAsState(initial = true)
@@ -128,8 +134,7 @@ fun SettingsScreen(
             }
 
             item {
-                Spacer(Modifier.height(20.dp))
-                ProfileCard()
+                AccountSyncSection(syncRepository = syncRepository)
             }
 
             item {
@@ -177,6 +182,21 @@ fun SettingsScreen(
                         onCheckedChange = playbackManager::setAutoplay,
                     )
                 }
+            }
+
+            item {
+                DownloadSettingsSection(
+                    settingsRepository = settingsRepository,
+                    downloadRepository = downloadRepository,
+                )
+            }
+
+            item {
+                AudioSettingsSection(
+                    settingsRepository = settingsRepository,
+                    playbackManager = playbackManager,
+                    equalizerController = equalizerController,
+                )
             }
 
             item {

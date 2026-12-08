@@ -61,11 +61,23 @@ Android mewajibkan satu konfirmasi **Install** dari sistem; tidak ada aplikasi s
 ### Unduh untuk offline
 
 1. Buka pemutar lagu, lalu ketuk ikon unduh di samping favorit.
-2. Unduhan berjalan berurutan; progres muncul di pemutar dan di tab **Koleksi → Unduhan**.
-3. Setelah selesai, lagu otomatis diputar dari berkas lokal saat kamu memutarnya lagi, tanpa internet.
-4. Kelola atau hapus unduhan di tab **Unduhan**; tombol hapus semua juga tersedia di sana.
+2. Horizon mengunduh **3 lagu sekaligus**, bisa lanjut setelah gangguan jaringan, dan otomatis mencoba ulang bila gagal. Progres plus kecepatan dan perkiraan sisa waktu muncul di pemutar dan di tab **Koleksi → Unduhan**.
+3. Atur kualitas unduhan di **Pengaturan → Unduhan**: Hemat (~96 kbps), Seimbang (~128 kbps), atau Terbaik.
+4. Aktifkan **Unduhan cerdas** agar lagu favorit atau riwayat tersimpan otomatis saat terhubung Wi-Fi. Batas penyimpanan bisa diatur, dan berkas tertua dibersihkan lebih dulu.
+5. Setelah selesai, lagu otomatis diputar dari berkas lokal saat kamu memutarnya lagi, tanpa internet.
+6. Jeda, lanjutkan, coba lagi unduhan yang gagal, atau hapus semua dari tab **Unduhan**.
 
 Berkas disimpan di penyimpanan aplikasi, jadi tidak perlu izin penyimpanan dan tidak muncul di galeri.
+
+### Akun & sinkronisasi
+
+Horizon sengaja tidak meminta sandi Google/YouTube. Di **Pengaturan → Akun & sinkronisasi** kamu bisa:
+
+- membuat profil lokal (nama dan email opsional) untuk menandai cadangan;
+- mengekspor favorit, playlist, dan riwayat ke berkas JSON, lalu memulihkannya di perangkat lain;
+- menghubungkan berkas cadangan ke server **WebDAV** (Nextcloud, Synology, dan sejenisnya). Horizon menggabungkan data lokal dengan data di server, lalu mengunggah hasilnya.
+
+Dengan begitu koleksi tetap bisa dibawa antarperangkat tanpa berbagi kredensial YouTube.
 
 ## Fitur
 
@@ -80,7 +92,11 @@ Berkas disimpan di penyimpanan aplikasi, jadi tidak perlu izin penyimpanan dan t
 - Tambah lagu ke playlist langsung dari pemutar, lengkap dengan ubah nama dan hapus
 - Pembaruan bawaan: cek versi, unduh APK, verifikasi tanda tangan, lalu pasang
 - Lirik tersinkron dari LRCLIB: baris aktif disorot, ketuk untuk melompat, tersimpan di cache
-- Unduh lagu untuk offline: simpan ke perangkat, kelola di tab Unduhan, putar tanpa internet
+- Unduh lagu untuk offline: 3 unduhan paralel, resume, retry, kualitas pilihan, dan progres kecepatan
+- Unduhan cerdas: simpan favorit/riwayat otomatis di Wi-Fi dengan batas penyimpanan
+- Equalizer 5 band dengan preset Bass, Vokal, Treble, dan Ramaikan
+- Sleep timer dengan fade-out, plus crossfade 3/6/12 detik
+- Profil lokal dan sinkronisasi: cadangkan ke berkas atau WebDAV (Nextcloud, Synology)
 - Hero "Lanjutkan", kartu genre, dan riwayat sesi di Home
 - Tema Sistem / Terang / Gelap dengan pemilih visual
 - UI premium: Plus Jakarta Sans, aurora gradient, animasi tekan halus
@@ -91,9 +107,9 @@ Berkas disimpan di penyimpanan aplikasi, jadi tidak perlu izin penyimpanan dan t
 - v0.4: pembaruan bawaan di dalam aplikasi ✅
 - v0.5: lirik tersinkron ✅
 - v0.6: unduh / offline ✅
-- v0.7: login & sinkron akun YouTube Music
-- v0.8: equalizer, sleep timer, crossfade
-- v0.9: widget, Android Auto
+- v0.7: unduhan cerdas, equalizer, sleep timer, crossfade, profil & sinkronisasi ✅
+- v0.8: widget, Android Auto
+- v0.9: peningkatan offline dan lirik
 - v1.0: polish
 
 ## Teknologi

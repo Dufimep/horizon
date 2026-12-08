@@ -2,10 +2,12 @@ package com.dufimep.horizon.settings
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import com.dufimep.horizon.data.DownloadQuality
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -19,6 +21,12 @@ enum class ThemeMode {
     DARK,
 }
 
+enum class SmartDownloadMode {
+    OFF,
+    FAVORITES,
+    HISTORY,
+}
+
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "horizon_settings")
 
 class SettingsRepository(
@@ -29,6 +37,11 @@ class SettingsRepository(
     private val autoUpdateKey = booleanPreferencesKey("auto_update_check")
     private val lastUpdateKey = longPreferencesKey("last_update_check")
     private val skippedVersionKey = stringPreferencesKey("skipped_version")
+    private val smartDownloadModeKey = stringPreferencesKey("smart_download_mode")
+    private val downloadWifiOnlyKey = booleanPreferencesKey("download_wifi_only")
+    private val downloadLimitMbKey = longPreferencesKey("download_limit_mb")
+    private val downloadQualityKey = stringPreferencesKey("download_quality")
+    private val crossfadeSecondsKey = intPreferencesKey("crossfade_seconds")
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
@@ -51,6 +64,34 @@ class SettingsRepository(
     val skippedVersion: Flow<String> = context.dataStore.data
         .catch { emit(emptyPreferences()) }
         .map { preferences -> preferences[skippedVersionKey].orEmpty() }
+
+    val smartDownloadMode: Flow<SmartDownloadMode> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            SmartDownloadMode.entries.firstOrNull {
+                it.name == preferences[smartDownloadModeKey]
+            } ?: SmartDownloadMode.OFF
+        }
+
+    val downloadWifiOnly: Flow<Boolean> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences -> preferences[downloadWifiOnlyKey] ?: true }
+
+    val downloadLimitMb: Flow<Long> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences -> preferences[downloadLimitMbKey] ?: DEFAULT_DOWNLOAD_LIMIT_MB }
+
+    val downloadQuality: Flow<DownloadQuality> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences ->
+            DownloadQuality.entries.firstOrNull {
+                it.name == preferences[downloadQualityKey]
+            } ?: DownloadQuality.SEIMBANG
+        }
+
+    val crossfadeSeconds: Flow<Int> = context.dataStore.data
+        .catch { emit(emptyPreferences()) }
+        .map { preferences -> preferences[crossfadeSecondsKey] ?: 0 }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { preferences ->
@@ -86,5 +127,39 @@ class SettingsRepository(
         context.dataStore.edit { preferences ->
             preferences.remove(skippedVersionKey)
         }
+    }
+
+    suspend fun setSmartDownloadMode(mode: SmartDownloadMode) {
+        context.dataStore.edit { preferences ->
+            preferences[smartDownloadModeKey] = mode.name
+        }
+    }
+
+    suspend fun setDownloadWifiOnly(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[downloadWifiOnlyKey] = enabled
+        }
+    }
+
+    suspend fun setDownloadLimitMb(limitMb: Long) {
+        context.dataStore.edit { preferences ->
+            preferences[downloadLimitMbKey] = limitMb.coerceAtLeast(0L)
+        }
+    }
+
+    suspend fun setDownloadQuality(quality: DownloadQuality) {
+        context.dataStore.edit { preferences ->
+            preferences[downloadQualityKey] = quality.name
+        }
+    }
+
+    suspend fun setCrossfadeSeconds(seconds: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[crossfadeSecondsKey] = seconds.coerceIn(0, 12)
+        }
+    }
+
+    companion object {
+        const val DEFAULT_DOWNLOAD_LIMIT_MB = 2_048L
     }
 }

@@ -86,10 +86,15 @@ jobs:
 
           **SHA-256:** \`${APK_SHA}\`
 
-          **Fitur v0.6**
-          - Unduh lagu untuk diputar tanpa internet, tersimpan di penyimpanan aplikasi
-          - Tab Unduhan di Koleksi: total ukuran, putar semua, hapus, dan batalkan unduhan
-          - Antrean unduhan berurutan dengan progres dan dukungan batal
+          **Fitur v0.7**
+          - Unduhan lebih cepat: 3 lagu paralel, resume setelah jaringan putus, retry otomatis
+          - Pilih kualitas unduhan: Hemat, Seimbang, atau Terbaik
+          - Unduhan cerdas: favorit/riwayat tersimpan otomatis di Wi-Fi dengan batas penyimpanan
+          - Progres unduhan dengan kecepatan, perkiraan sisa waktu, jeda, dan coba lagi
+          - Equalizer 5 band: Normal, Bass, Vokal, Treble, Ramaikan, dan kustom
+          - Sleep timer dengan fade-out dan hitungan mundur di pemutar
+          - Crossfade 3/6/12 detik di awal dan akhir lagu
+          - Profil lokal, cadangan JSON, dan sinkronisasi WebDAV
           - Lirik tersinkron dari LRCLIB dengan cache
           - Pembaruan bawaan: cek versi, unduh, verifikasi, lalu pasang dari Pengaturan
           - Favorit, playlist, dan riwayat permanen

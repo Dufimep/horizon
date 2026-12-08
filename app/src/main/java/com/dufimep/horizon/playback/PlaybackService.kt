@@ -1,7 +1,9 @@
 package com.dufimep.horizon.playback
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
@@ -20,6 +22,8 @@ class PlaybackService : MediaSessionService() {
         super.onCreate()
 
         val container = (application as HorizonApp).container
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val audioSessionId = audioManager.generateAudioSessionId()
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(container.mediaSourceFactory)
             .setAudioAttributes(
@@ -31,6 +35,8 @@ class PlaybackService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+
+        player.setAudioSessionId(audioSessionId)
 
         val sessionActivity = PendingIntent.getActivity(
             this,
@@ -44,6 +50,8 @@ class PlaybackService : MediaSessionService() {
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(sessionActivity)
             .build()
+
+        container.equalizerController.attach(audioSessionId)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
@@ -61,6 +69,7 @@ class PlaybackService : MediaSessionService() {
             release()
         }
         mediaSession = null
+        (application as HorizonApp).container.equalizerController.detach()
         super.onDestroy()
     }
 }

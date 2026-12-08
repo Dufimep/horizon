@@ -112,6 +112,7 @@ import com.dufimep.horizon.ui.theme.HorizonDarkColors
 import com.dufimep.horizon.ui.theme.HorizonGradients
 import com.dufimep.horizon.ui.util.formatBytes
 import com.dufimep.horizon.ui.util.formatDuration
+import com.dufimep.horizon.ui.util.formatSpeed
 
 private val PlayerInk = Color(0xFFF7F4FF)
 private val PlayerMuted = Color(0xFFC9C2DE)
@@ -132,6 +133,8 @@ fun PlayerScreen(
     onRepeat: () -> Unit,
     onPlayAt: (Int) -> Unit,
     onAutoplay: (Boolean) -> Unit,
+    onStartSleepTimer: (Int) -> Unit,
+    onCancelSleepTimer: () -> Unit,
 ) {
     val track = state.currentTrack
     val context = LocalContext.current
@@ -139,6 +142,7 @@ fun PlayerScreen(
     val window = (view.context as? Activity)?.window
     val backgroundIsDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var showQueue by remember { mutableStateOf(false) }
+    var showSleep by remember { mutableStateOf(false) }
     var showLyrics by remember { mutableStateOf(false) }
     var showPlaylistPicker by remember { mutableStateOf(false) }
     var showCreatePlaylist by remember { mutableStateOf(false) }
@@ -147,12 +151,12 @@ fun PlayerScreen(
     val favorites by libraryRepository.favorites.collectAsStateWithLifecycle()
     val playlists by libraryRepository.playlists.collectAsStateWithLifecycle()
     val downloads by downloadRepository.downloads.collectAsStateWithLifecycle()
-    val activeDownload by downloadRepository.active.collectAsStateWithLifecycle()
+    val activeDownloads by downloadRepository.active.collectAsStateWithLifecycle()
     val queuedIds by downloadRepository.queuedIds.collectAsStateWithLifecycle()
     val downloadError by downloadRepository.error.collectAsStateWithLifecycle()
     val isFavorite = track != null && favorites.any { it.id == track.id }
     val downloadEntry = track?.let { current -> downloads.firstOrNull { it.track.id == current.id } }
-    val trackDownloadProgress = activeDownload?.takeIf { it.trackId == track?.id }
+    val trackDownloadProgress = activeDownloads.firstOrNull { it.trackId == track?.id }
     val isQueued = track != null && track.id in queuedIds
 
     LaunchedEffect(downloadError) {
@@ -287,6 +291,8 @@ fun PlayerScreen(
                 onBack = onBack,
                 onShare = { shareTrack(track) },
                 onQueue = { showQueue = true },
+                onSleep = { showSleep = true },
+                sleepActive = state.sleepTimerRemainingMs != null,
             )
 
             Spacer(Modifier.weight(1f))
@@ -395,10 +401,13 @@ fun PlayerScreen(
                     text = when {
                         trackDownloadProgress != null -> {
                             val fraction = trackDownloadProgress.fraction
-                            if (fraction != null) {
-                                "Mengunduh · ${(fraction * 100f).toInt()}%"
-                            } else {
-                                "Mengunduh…"
+                            val speed = formatSpeed(trackDownloadProgress.bytesPerSecond)
+                            when {
+                                fraction != null && speed.isNotEmpty() ->
+                                    "Mengunduh ${(fraction * 100f).toInt()}% · $speed"
+                                fraction != null -> "Mengunduh · ${(fraction * 100f).toInt()}%"
+                                speed.isNotEmpty() -> "Mengunduh · $speed"
+                                else -> "Mengunduh…"
                             }
                         }
                         downloadEntry != null -> {
@@ -411,6 +420,14 @@ fun PlayerScreen(
                     color = PlayerMuted.copy(alpha = 0.7f),
                 )
                 Spacer(Modifier.weight(1f))
+                state.sleepTimerRemainingMs?.let { remaining ->
+                    Text(
+                        text = "Timer ${formatDuration(remaining)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = PlayerInk.copy(alpha = 0.55f),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
                 Text(
                     text = "HORIZON",
                     style = MaterialTheme.typography.labelSmall,
@@ -534,6 +551,21 @@ fun PlayerScreen(
                 }
             }
         }
+    }
+
+    if (showSleep) {
+        SleepTimerSheet(
+            remainingMs = state.sleepTimerRemainingMs,
+            onStart = { minutes ->
+                onStartSleepTimer(minutes)
+                showSleep = false
+            },
+            onCancel = {
+                onCancelSleepTimer()
+                showSleep = false
+            },
+            onDismiss = { showSleep = false },
+        )
     }
 
     if (showPlaylistPicker && track != null) {
@@ -752,6 +784,8 @@ private fun PlayerTopBar(
     onBack: () -> Unit,
     onShare: () -> Unit,
     onQueue: () -> Unit,
+    onSleep: () -> Unit,
+    sleepActive: Boolean,
 ) {
     Row(
         modifier = Modifier
@@ -782,6 +816,12 @@ private fun PlayerTopBar(
             )
         }
 
+        GlassCircleButton(
+            icon = Icons.Rounded.Schedule,
+            description = if (sleepActive) "Timer tidur aktif" else "Timer tidur",
+            onClick = onSleep,
+        )
+        Spacer(Modifier.width(8.dp))
         GlassCircleButton(
             icon = Icons.Rounded.Share,
             description = "Bagikan",

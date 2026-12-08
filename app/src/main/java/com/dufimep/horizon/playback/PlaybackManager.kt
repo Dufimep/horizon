@@ -3,6 +3,7 @@ package com.dufimep.horizon.playback
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -55,6 +56,8 @@ data class PlayerUiState(
     val error: String? = null,
     val autoplayEnabled: Boolean = true,
     val radioLoading: Boolean = false,
+    val crossfadeSeconds: Int = 0,
+    val sleepTimerRemainingMs: Long? = null,
 )
 
 class PlaybackManager(
@@ -72,8 +75,11 @@ class PlaybackManager(
     private var controller: MediaController? = null
     private var tickerJob: Job? = null
     private var settingsJob: Job? = null
+    private var crossfadeJob: Job? = null
     private var radioJob: Job? = null
     private var lastError: String? = null
+    private var crossfadeSeconds = 0
+    private var sleepEndsAt: Long? = null
 
     private var autoplayEnabled = true
     private var radioSeed: Track? = null
@@ -113,6 +119,13 @@ class PlaybackManager(
             settingsRepository.autoRadio.collect { enabled ->
                 autoplayEnabled = enabled
                 if (enabled) maybeExtendRadio()
+                syncState()
+            }
+        }
+        crossfadeJob = scope.launch {
+            settingsRepository.crossfadeSeconds.collect { seconds ->
+                crossfadeSeconds = seconds.coerceIn(0, 12)
+                if (crossfadeSeconds == 0) controller?.volume = 1f
                 syncState()
             }
         }
@@ -235,6 +248,29 @@ class PlaybackManager(
         syncState()
     }
 
+    /** Starts a countdown that gently fades out and pauses playback. */
+    fun startSleepTimer(minutes: Int) {
+        if (minutes <= 0) {
+            cancelSleepTimer()
+            return
+        }
+        sleepEndsAt = SystemClock.elapsedRealtime() + minutes * 60_000L
+        syncState()
+    }
+
+    fun cancelSleepTimer() {
+        sleepEndsAt = null
+        controller?.volume = 1f
+        syncState()
+    }
+
+    fun setCrossfadeSeconds(seconds: Int) {
+        crossfadeSeconds = seconds.coerceIn(0, 12)
+        controller?.volume = 1f
+        scope.launch { settingsRepository.setCrossfadeSeconds(crossfadeSeconds) }
+        syncState()
+    }
+
     /**
      * Keeps the queue alive: when the listener gets close to the end, a fresh
      * batch of similar songs is appended in the background.
@@ -314,8 +350,39 @@ class PlaybackManager(
         tickerJob = scope.launch {
             while (isActive) {
                 syncState()
+                applyCrossfade()
+                checkSleepTimer()
                 delay(500)
             }
+        }
+    }
+
+    private fun applyCrossfade() {
+        val player = controller ?: return
+        if (crossfadeSeconds <= 0 || sleepEndsAt != null) return
+        val duration = player.duration
+        if (duration <= 0L) return
+        val fadeMs = crossfadeSeconds * 1_000L
+        val position = player.currentPosition
+        val target = when {
+            position < fadeMs -> (position.toFloat() / fadeMs).coerceIn(0.05f, 1f)
+            position > duration - fadeMs ->
+                ((duration - position).toFloat() / fadeMs).coerceIn(0f, 1f)
+            else -> 1f
+        }
+        player.volume = target
+    }
+
+    private fun checkSleepTimer() {
+        val end = sleepEndsAt ?: return
+        val remaining = end - SystemClock.elapsedRealtime()
+        if (remaining <= 0L) {
+            sleepEndsAt = null
+            controller?.pause()
+            controller?.volume = 1f
+            _state.update { it.copy(sleepTimerRemainingMs = null) }
+        } else if (remaining <= 5_000L) {
+            controller?.volume = (remaining.toFloat() / 5_000f).coerceIn(0f, 1f)
         }
     }
 
@@ -363,6 +430,10 @@ class PlaybackManager(
             error = lastError,
             autoplayEnabled = autoplayEnabled,
             radioLoading = extending,
+            crossfadeSeconds = crossfadeSeconds,
+            sleepTimerRemainingMs = sleepEndsAt?.let { end ->
+                (end - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+            },
         )
     }
 
@@ -388,6 +459,9 @@ class PlaybackManager(
         tickerJob = null
         settingsJob?.cancel()
         settingsJob = null
+        crossfadeJob?.cancel()
+        crossfadeJob = null
+        sleepEndsAt = null
         radioJob?.cancel()
         radioJob = null
         controller?.removeListener(listener)

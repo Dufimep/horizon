@@ -24,4 +24,18 @@ class FormatTest {
         assertEquals("12 MB", formatBytes(12L * 1024L * 1024L))
         assertEquals("2.0 GB", formatBytes(2L * 1024L * 1024L * 1024L))
     }
+
+    @Test
+    fun formatsDownloadSpeed() {
+        assertEquals("", formatSpeed(0L))
+        assertEquals("128 KB/s", formatSpeed(128L * 1024L))
+        assertEquals("2.5 MB/s", formatSpeed((2.5 * 1024 * 1024).toLong()))
+    }
+
+    @Test
+    fun formatsEta() {
+        assertEquals("", formatEta(0L))
+        assertEquals("45 dtk", formatEta(45L))
+        assertEquals("1 mnt 30 dtk", formatEta(90L))
+    }
 }

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlaylistPlay
 import androidx.compose.material3.AlertDialog
@@ -72,6 +73,8 @@ import com.dufimep.horizon.ui.components.TrackRow
 import com.dufimep.horizon.ui.components.pressScale
 import com.dufimep.horizon.ui.theme.HorizonGradients
 import com.dufimep.horizon.ui.util.formatBytes
+import com.dufimep.horizon.ui.util.formatEta
+import com.dufimep.horizon.ui.util.formatSpeed
 
 private enum class LibraryTab(val label: String) {
     FAVORITES("Favorit"),
@@ -93,7 +96,10 @@ fun LibraryScreen(
     val playlists by libraryRepository.playlists.collectAsStateWithLifecycle()
     val history by libraryRepository.history.collectAsStateWithLifecycle()
     val downloads by downloadRepository.downloads.collectAsStateWithLifecycle()
-    val activeDownload by downloadRepository.active.collectAsStateWithLifecycle()
+    val activeDownloads by downloadRepository.active.collectAsStateWithLifecycle()
+    val queuedIds by downloadRepository.queuedIds.collectAsStateWithLifecycle()
+    val failedTracks by downloadRepository.failedTracks.collectAsStateWithLifecycle()
+    val downloadsPaused by downloadRepository.paused.collectAsStateWithLifecycle()
     val downloadError by downloadRepository.error.collectAsStateWithLifecycle()
 
     var selectedTabName by rememberSaveable { mutableStateOf(LibraryTab.FAVORITES.name) }
@@ -192,7 +198,10 @@ fun LibraryScreen(
 
                 LibraryTab.DOWNLOADS -> downloadItems(
                     downloads = downloads,
-                    active = activeDownload,
+                    active = activeDownloads,
+                    queuedCount = queuedIds.size,
+                    failed = failedTracks,
+                    paused = downloadsPaused,
                     error = downloadError,
                     currentTrackId = currentTrackId,
                     onPlayTracks = onPlayTracks,
@@ -200,6 +209,9 @@ fun LibraryScreen(
                     onCancel = downloadRepository::cancel,
                     onRemove = downloadRepository::remove,
                     onClearAll = { showClearDownloadsDialog = true },
+                    onPauseAll = downloadRepository::pauseAll,
+                    onResumeAll = downloadRepository::resumeAll,
+                    onRetry = downloadRepository::retry,
                     onDismissError = downloadRepository::clearError,
                 )
             }
@@ -461,7 +473,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.historyItems(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
     downloads: List<DownloadEntry>,
-    active: DownloadProgress?,
+    active: List<DownloadProgress>,
+    queuedCount: Int,
+    failed: List<Track>,
+    paused: Boolean,
     error: String?,
     currentTrackId: String?,
     onPlayTracks: (List<Track>, Int) -> Unit,
@@ -469,56 +484,109 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
     onCancel: (String) -> Unit,
     onRemove: (String) -> Unit,
     onClearAll: () -> Unit,
+    onPauseAll: () -> Unit,
+    onResumeAll: () -> Unit,
+    onRetry: (String) -> Unit,
     onDismissError: () -> Unit,
 ) {
     val tracks = downloads.map { it.track }
     val totalSize = downloads.sumOf { it.sizeBytes }
+    val hasQueue = active.isNotEmpty() || queuedCount > 0
 
     item {
         Spacer(Modifier.height(26.dp))
         SectionHeader(
             title = "Unduhan",
-            subtitle = if (downloads.isEmpty()) {
-                "Belum ada lagu offline"
-            } else {
-                "${downloads.size} lagu · ${formatBytes(totalSize)}"
+            subtitle = when {
+                downloads.isEmpty() && active.isEmpty() -> "Belum ada lagu offline"
+                else -> "${downloads.size} lagu · ${formatBytes(totalSize)}"
             },
             actionLabel = if (downloads.isEmpty()) null else "Putar",
             onAction = if (downloads.isEmpty()) null else {
                 { onPlayTracks(tracks, 0) }
             },
         )
-        if (downloads.isNotEmpty()) {
+        if (downloads.isNotEmpty() || hasQueue) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onClearAll) {
-                    Icon(
-                        imageVector = Icons.Rounded.Delete,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "Hapus semua",
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                if (hasQueue) {
+                    TextButton(onClick = if (paused) onResumeAll else onPauseAll) {
+                        Icon(
+                            imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (paused) "Lanjutkan" else "Jeda")
+                    }
+                }
+                if (downloads.isNotEmpty()) {
+                    TextButton(onClick = onClearAll) {
+                        Icon(
+                            imageVector = Icons.Rounded.Delete,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Hapus semua",
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
     }
 
-    if (active != null) {
-        item {
+    active.forEach { progress ->
+        item(key = "active-${progress.trackId}") {
             DownloadBanner(
-                progress = active,
-                onCancel = { onCancel(active.trackId) },
+                progress = progress,
+                onCancel = { onCancel(progress.trackId) },
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
         }
+    }
+
+    if (queuedCount > 0) {
+        item {
+            Text(
+                text = if (paused) {
+                    "$queuedCount lagu menunggu · unduhan dijeda"
+                } else {
+                    "$queuedCount lagu menunggu di antrean"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+        }
+    }
+
+    if (failed.isNotEmpty()) {
+        item {
+            Text(
+                text = "Gagal diunduh",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+            )
+        }
+        failed.forEach { track ->
+            item(key = "failed-${track.id}") {
+                FailedDownloadRow(
+                    track = track,
+                    onRetry = { onRetry(track.id) },
+                )
+            }
+        }
+        item { Spacer(Modifier.height(6.dp)) }
     }
 
     if (error != null) {
@@ -581,11 +649,48 @@ private fun androidx.compose.foundation.lazy.LazyListScope.downloadItems(
 }
 
 @Composable
+private fun FailedDownloadRow(
+    track: Track,
+    onRetry: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.22f))
+            .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = track.title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = track.artist,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        TextButton(onClick = onRetry) {
+            Text("Coba lagi")
+        }
+    }
+}
+
+@Composable
 private fun DownloadBanner(
     progress: DownloadProgress,
     onCancel: () -> Unit,
 ) {
     val fraction = progress.fraction
+    val speed = formatSpeed(progress.bytesPerSecond)
+    val eta = progress.etaSeconds?.let(::formatEta).orEmpty()
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -670,6 +775,31 @@ private fun DownloadBanner(
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
             )
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val downloadedLabel = if (progress.total > 0L) {
+                "${formatBytes(progress.downloaded)} / ${formatBytes(progress.total)}"
+            } else {
+                formatBytes(progress.downloaded)
+            }
+            Text(
+                text = downloadedLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.weight(1f))
+            val detail = listOfNotNull(
+                speed.takeIf { it.isNotEmpty() },
+                eta.takeIf { it.isNotEmpty() }?.let { "sisa $it" },
+            ).joinToString(" · ")
+            if (detail.isNotEmpty()) {
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

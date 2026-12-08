@@ -11,5 +11,6 @@ class HorizonApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.playbackManager.connect()
+        container.smartDownloadManager.start()
     }
 }

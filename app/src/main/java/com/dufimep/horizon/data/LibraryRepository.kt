@@ -15,6 +15,12 @@ data class Playlist(
     val createdAt: Long,
 )
 
+data class LibrarySnapshot(
+    val favorites: List<Track> = emptyList(),
+    val history: List<Track> = emptyList(),
+    val playlists: List<Playlist> = emptyList(),
+)
+
 /**
  * Local library: favourites, playlists and listening history.
  * Everything is stored as JSON in SharedPreferences, so it survives restarts
@@ -56,6 +62,95 @@ class LibraryRepository(context: Context) {
             return !exists
         }
     }
+
+    /** Full library snapshot used by backup and account sync. */
+    fun snapshot(): LibrarySnapshot = LibrarySnapshot(
+        favorites = _favorites.value,
+        history = _history.value,
+        playlists = _playlists.value,
+    )
+
+    /**
+     * Replaces or merges the library from a snapshot. Merging keeps the newest
+     * local ordering and unions favourites, history and playlist tracks.
+     */
+    fun restore(snapshot: LibrarySnapshot, merge: Boolean) {
+        synchronized(lock) {
+            if (!merge) {
+                _favorites.value = snapshot.favorites.take(MAX_FAVORITES)
+                _history.value = snapshot.history.take(MAX_HISTORY)
+                _playlists.value = snapshot.playlists
+            } else {
+                _favorites.value = (_favorites.value + snapshot.favorites)
+                    .distinctBy { it.id }
+                    .take(MAX_FAVORITES)
+                _history.value = (_history.value + snapshot.history)
+                    .distinctBy { it.id }
+                    .take(MAX_HISTORY)
+
+                val local = _playlists.value
+                val merged = LinkedHashMap<String, Playlist>()
+                local.forEach { merged[it.id] = it }
+                snapshot.playlists.forEach { remote ->
+                    val existing = merged[remote.id]
+                    merged[remote.id] = if (existing == null) {
+                        remote
+                    } else {
+                        existing.copy(
+                            name = existing.name.ifBlank { remote.name },
+                            tracks = (existing.tracks + remote.tracks)
+                                .distinctBy { it.id }
+                                .take(MAX_PLAYLIST_TRACKS),
+                        )
+                    }
+                }
+                _playlists.value = merged.values.toList()
+            }
+            persistFavorites()
+            persistHistory()
+            persistPlaylists()
+        }
+    }
+
+    fun exportJson(): String {
+        val snapshot = snapshot()
+        return JSONObject().apply {
+            put("version", 1)
+            put("exportedAt", System.currentTimeMillis())
+            put("favorites", JSONArray().apply {
+                snapshot.favorites.forEach { put(trackToJson(it)) }
+            })
+            put("history", JSONArray().apply {
+                snapshot.history.forEach { put(trackToJson(it)) }
+            })
+            put("playlists", JSONArray().apply {
+                snapshot.playlists.forEach { playlist ->
+                    put(
+                        JSONObject().apply {
+                            put("id", playlist.id)
+                            put("name", playlist.name)
+                            put("createdAt", playlist.createdAt)
+                            put("tracks", JSONArray().apply {
+                                playlist.tracks.forEach { put(trackToJson(it)) }
+                            })
+                        },
+                    )
+                }
+            })
+        }.toString()
+    }
+
+    /** Returns true when the JSON was valid and applied. */
+    fun importJson(raw: String, merge: Boolean): Boolean = runCatching {
+        val root = JSONObject(raw)
+        val snapshot = LibrarySnapshot(
+            favorites = parseTracks(root.optJSONArray("favorites")?.toString()),
+            history = parseTracks(root.optJSONArray("history")?.toString()),
+            playlists = parsePlaylists(root.optJSONArray("playlists")?.toString()),
+        )
+        restore(snapshot, merge)
+        true
+    }.getOrDefault(false)
 
     fun removeFavorite(trackId: String) {
         synchronized(lock) {

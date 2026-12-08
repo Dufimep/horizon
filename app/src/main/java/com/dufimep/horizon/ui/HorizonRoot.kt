@@ -229,6 +229,9 @@ fun HorizonRoot(container: AppContainer) {
                     settingsRepository = container.settingsRepository,
                     playbackManager = container.playbackManager,
                     updateRepository = container.updateRepository,
+                    downloadRepository = container.downloadRepository,
+                    syncRepository = container.syncRepository,
+                    equalizerController = container.equalizerController,
                 )
             }
 
@@ -261,6 +264,8 @@ fun HorizonRoot(container: AppContainer) {
                     onRepeat = container.playbackManager::cycleRepeat,
                     onPlayAt = container.playbackManager::playAt,
                     onAutoplay = container.playbackManager::setAutoplay,
+                    onStartSleepTimer = container.playbackManager::startSleepTimer,
+                    onCancelSleepTimer = container.playbackManager::cancelSleepTimer,
                 )
             }
         }

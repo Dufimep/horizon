@@ -28,3 +28,24 @@ fun formatBytes(bytes: Long): String {
         String.format(Locale.US, "%.1f MB", mb)
     }
 }
+
+fun formatSpeed(bytesPerSecond: Long): String {
+    if (bytesPerSecond <= 0L) return ""
+    val kb = bytesPerSecond / 1024.0
+    return if (kb >= 1024.0) {
+        String.format(Locale.US, "%.1f MB/s", kb / 1024.0)
+    } else {
+        String.format(Locale.US, "%.0f KB/s", kb)
+    }
+}
+
+fun formatEta(seconds: Long): String {
+    if (seconds <= 0L) return ""
+    val minutes = seconds / 60
+    val rest = seconds % 60
+    return if (minutes > 0L) {
+        String.format(Locale.US, "%d mnt %d dtk", minutes, rest)
+    } else {
+        String.format(Locale.US, "%d dtk", rest)
+    }
+}

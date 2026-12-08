@@ -1,6 +1,8 @@
 package com.dufimep.horizon.data.remote
 
+import com.dufimep.horizon.data.DownloadQuality
 import com.dufimep.horizon.data.Track
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -79,19 +81,55 @@ class YouTubeMusicSource(
         }
 
     fun resolveStreamUrl(videoId: String): String {
-        val handler = service.streamLHFactory.fromId(videoId)
-        val extractor = service.getStreamExtractor(handler)
-        extractor.fetchPage()
-
-        val candidates = extractor.audioStreams
-            .filter { stream -> stream.isUrl && stream.content.startsWith("http") }
+        val candidates = audioCandidates(videoId)
+        return candidates
             .sortedWith(
                 compareByDescending<AudioStream> { it.format?.mimeType == "audio/mp4" }
                     .thenByDescending { it.averageBitrate },
             )
-
-        return candidates.firstOrNull()?.content
+            .firstOrNull()
+            ?.content
             ?: throw IOException("Tidak ada audio stream untuk $videoId")
+    }
+
+    /**
+     * Picks an audio stream close to the requested quality. Downloading a
+     * 128 kbps file is much faster and smaller than grabbing the highest
+     * bitrate stream for every song.
+     */
+    fun resolveDownloadUrl(videoId: String, quality: DownloadQuality): String {
+        val candidates = audioCandidates(videoId)
+        if (candidates.isEmpty()) throw IOException("Tidak ada audio stream untuk $videoId")
+
+        if (quality == DownloadQuality.TERBAIK) {
+            return candidates
+                .sortedWith(
+                    compareByDescending<AudioStream> {
+                        it.format?.mimeType == "audio/mp4"
+                    }.thenByDescending { it.averageBitrate },
+                )
+                .first()
+                .content
+        }
+
+        val target = quality.targetBitrate
+        return candidates
+            .sortedWith(
+                compareBy<AudioStream> {
+                    val bitrate = it.averageBitrate.takeIf { value -> value > 0 } ?: target
+                    abs(bitrate - target)
+                }.thenBy { it.format?.mimeType != "audio/mp4" },
+            )
+            .first()
+            .content
+    }
+
+    private fun audioCandidates(videoId: String): List<AudioStream> {
+        val handler = service.streamLHFactory.fromId(videoId)
+        val extractor = service.getStreamExtractor(handler)
+        extractor.fetchPage()
+        return extractor.audioStreams
+            .filter { stream -> stream.isUrl && stream.content.startsWith("http") }
     }
 }
 
